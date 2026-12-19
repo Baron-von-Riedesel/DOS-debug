@@ -131,7 +131,7 @@ OP_FS		equ 56		;27 FS
 OP_GS		equ 58		;28 GS
 OP_SS		equ 60		;29 SS
 
-OP_STR equ OP_1		;first "string" op
+OP_STR equ OP_1		;disassembler: start of "string" operands in dis_optab
 
 CONST segment
 

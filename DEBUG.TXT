@@ -986,7 +986,7 @@
  system is available yet, how to load the debugger itself? There are two
  approaches:
 
-  1) the DebugB file is stored somewhere on disk where it can be loaded
+  1) the DebugB binary is stored somewhere on disk where it can be loaded
      rather comfortably by the bootstrap code ( of either the MBR or the
      partition's boot sector ), without using a file system. For FAT file
      systems, this could be the "reserved" region, just behind the FAT boot
@@ -1075,7 +1075,8 @@
     vectors can be trapped depends on how DebugR(L|V) was assembled: 
     supported are exceptions 0, 1, 2, 3, 6, 7, 0Ch, 0Dh and 0Eh; among those
     exceptions 2 (NMI), 7 and 0Ch are optional.
- 
+ RT: reboots the machine (optional).
+
  Commands G, T and P: since support for 80386+ hardware debug registers is
  active, it may be used by those commands in case a breakpoint is to be set. 
  If no more free breakpoints are available - of if cmdline option -s has been

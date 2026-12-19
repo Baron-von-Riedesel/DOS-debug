@@ -357,3 +357,10 @@
        - DebugB: as default, b cmds and hw bps activated for this variant.
        - DebugB: added LDebugB to load DebugB into JLM FastBoot.
        - DebugR: (optionally) handle exception 02 (NMI).
+    2.52 []
+       - fix DebugR: distinction exception 12/13/14 vs. IRQ 4/5/6 wasn't
+         fool-proved.
+       - Debug(X),DebugB: (optionally) handle exception 02 (NMI).
+       - DebugR(V): RT cmd (RebooT; optional).
+       - fix u cmd: PUSH/POP instructions with segment register operand and
+         opsize prefix will now display a size.

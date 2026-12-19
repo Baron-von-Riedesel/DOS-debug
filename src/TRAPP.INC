@@ -1,5 +1,5 @@
 
-;--- debugger entries for ring0 protected-mode
+;--- debugger entries for PL0 protected-mode
 ;--- a) exceptions ( 0, 1, 2, 3, 6, 7, C, D, E )
 ;--- b) sysreq pressed
 
@@ -15,13 +15,25 @@ SKIPINTGPF equ 1	; ignore GPFs caused by INT xx
 
 SAFESS equ 1
 
+;--- low-level SYSREQ: 1=don't rely on BIOS data, access port 60h
+
+ifndef LLSYSREQ
+LLSYSREQ equ 0
+endif
+
 	.386
 
-FAULT32 struct
-_errc   dd ?
+;--- it's firmly assumed that the IDT GATES we modified are 32-bit.
+
+IRET32 struct
 _eip	dd ?
 _cs		dd ?
 _efl	dd ?
+IRET32 ends
+
+FAULT32 struct
+_errc   dd ?
+	IRET32 <>
 FAULT32 ends
 
 EXCFR struct
@@ -41,7 +53,7 @@ wRet	dw ?
 CIIFR ends        
 
 ;--- check if at cs:(e)ip is an IOPL-sensitive instruction that
-;--- caused a GPF.
+;--- caused a GPF; called only if PL > 0 and IOPL==0.
 ;--- in: ESP = CIIFR
 ;--- out: C if yes
 
@@ -205,8 +217,18 @@ intrsrq:
 ;--- interrupt routine is done.
 	push ds
 	mov ds, cs:[wFlat]
+;--- if the client handles IRQ1 completely itself, the BIOS flag isn't reliable!
+ ife LLSYSREQ
 	test byte ptr ds:[418h], 4	; sysreq pressed?
 	jz exitwithpopds
+ else
+;--- low-level, makes no assumptions about BIOS data
+	push ax
+	in al,60h
+	cmp al,54h or 80h	;SYSREQ released?
+	pop ax
+	jnz exitwithpopds
+ endif
 	or byte ptr [esp+2].IRET32._efl+1, 1	; set TF=1
 	mov ds, cs:[wDgroup]
 	or [bFlagsPM], 2	; tell debugger that single-step is caused by SysReq
@@ -214,7 +236,7 @@ intrsrq:
 endif
 
 
-;--- exceptions with error code
+;--- exceptions with error code (0Ch,0Dh,0Eh)
 
 intrtnp2:
 	@checkss
@@ -223,34 +245,62 @@ if 0
 	jz intrtnp
 endif
 if MCLOPT
-	cmp cs:[bMPicB], 20h
+	cmp cs:[bMPicB], 20h   ;/m cmdline: IRQ check disabled?
 	jae intrtnp
 endif
 
+;--- distinction EXC 12/13/14 vs IRQ 4/5/6;
+;--- this isn't trivial.
+
 	push ax
-if 1
-;--- before checking the PIC, we check the status of EXCFR._cs
-;--- Since IRQs don't push error codes, this would be the
-;--- saved flags then. if IF and bit 1 aren't 1 (202h), it can't be
-;--- an IRQ.
-	mov ax, word ptr [esp+2].EXCFR._cs
-	and ax, 202h
-	cmp ax, 202h
-	clc
-	jnz @F
-endif
 	push cx
+
+;--- check 1: frame flags for IRQs must have bits 1 (& 9?) set (0002h/0202?)
+;---          might be a programmed int 0Ch/0Dh/0Eh, so don't rely on IF=1!
+;--- check 2: EXCFR._cs valid selector? if no, must be an IRQ
+;--- check 3: EXCFR._cs code selector? if no, must be an IRQ
+;--- check 4: EXCFR._eip valid selector? if no, must be an EXC
+;--- check 5: EXCFR._eip code selector? if no, must be an EXC
+;--- check 6: read PIC ISR to see if IRQ in service; if no, must be an EXC
+
+;--- member EXCFR._cs is Flags for IRQs!
+
+	mov cx, word ptr [esp+2*2].EXCFR._cs
+if 0
+	mov ax, cx
+	and ax, 202h
+	cmp ax, 202h;check 1: bits 1 & 9 == 1? if no, can't be an IRQ, so it's an exc
+	jnz is_exc
+else
+	test cl,2   ;bit 1 set?
+	jz  is_exc  ;if no, it's an exception
+endif
+	lar ax, cx	;check 2: valid selector?
+	jnz is_irq	;no, so can't be an exc
+	test ah, 8	;check 3: code selector?
+	jz is_irq	;no, so can't be an exc
+	mov cx, word ptr [esp+2*2].EXCFR._eip ;EXCFR._eip is CS if it's an IRQ
+	lar ax, cx  ;check 4: valid selector?
+	jnz is_exc	;no, so can't be an IRQ
+	test ah, 8	;check 5: code selector?
+	jz is_exc	;no, so can't be an IRQ
+;--- check 6
 	mov al, 0Bh		; get ISR mask from PIC
-	mov cl, byte ptr [esp+4].EXCFR.wMsg+1
+	mov cl, byte ptr [esp+2*2].EXCFR.wMsg+1  ;get hibyte(msg) ( is 12/13/14 )
 	out 20h, al
-	and cx, 7
-	in al, 20h    
+	and cx, 7   ;12/13/14 -> 4/5/6
+	in al, 20h
 	bt ax, cx
+	jnc is_exc
+;--- assume it's an IRQ (not 100% safe, may still be an exception inside IRQ handler)
+is_irq:
 	pop cx
-@@:
 	pop ax
-	jnc intrtnp
-	ret 2
+	ret 2    ;return, skip msg and route IRQ to previous handler
+is_exc:
+	pop cx
+	pop ax
+	jmp intrtnp
 
 ;--- exceptions without error code
 intrtnp1:

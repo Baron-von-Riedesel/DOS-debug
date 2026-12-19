@@ -1,7 +1,7 @@
 
 ;--- debugger entries for real-mode
 ;--- a) program termination
-;--- b) exceptions ( 0, 1, 3, 6, 7, C, D, E )
+;--- b) exceptions ( 0, 1, 2, 3, 6, 7, C, D, E )
 ;--- c) sysreq pressed
 
 ;--- v2.0: code changed so [run_int] is set only if entry is from
@@ -46,6 +46,12 @@ intr01:
 	iret			; just ignore the exception if in debug
  endif
  
+endif
+
+if CATCHINT02
+intr02:
+	mov cs:[run_int], EXC02MSG
+	jmp intrtnr
 endif
 
 if CATCHINT06

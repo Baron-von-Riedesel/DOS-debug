@@ -1,6 +1,6 @@
 
 ;--- debugger entries for DPMI protected-mode
-;--- exceptions ( 0, 1, 3, 6, 7, C, D, E )
+;--- exceptions ( 0, 1, 2, 3, 6, 7, C, D, E )
 
 ;--- stack frames DPMI exception handlers 16/32-bit
 
@@ -86,6 +86,11 @@ exc00:
 exc01:
 	push EXC01MSG
 	jmp exc_xx
+if CATCHEXC02
+exc02:
+	push EXC02MSG
+	jmp exc_xx
+endif
 exc03:
 	push EXC03MSG
 	jmp exc_xx

@@ -83,15 +83,12 @@ oplists label byte
 	opl 49,OP_DR, OP_32+OP_R_MOD	; idx=73, ofs=D0h
 	opl 4A,OP_32+OP_R_MOD, OP_TR	; idx=74, ofs=D3h
 	opl 4B,OP_TR, OP_32+OP_R_MOD	; idx=75, ofs=D6h
-ife MMXSUPP
-ASMMOD	EQU 76
-else
 	opl 4C,OP_MMX, OP_32+OP_RM	; idx=76, ofs=D9h
 	opl 4D,OP_32+OP_RM, OP_MMX	; idx=77, ofs=DCh
 	opl 4E,OP_MMX, OP_64+OP_RM	; idx=78, ofs=DFh
 	opl 4F,OP_64+OP_RM, OP_MMX	; idx=79, ofs=E2h
-ASMMOD	EQU 80
-endif
+
+ASMMOD	EQU 50h
 
 ;--- Assembler: data on groups.
 ;--- If HiByte == 01, it's a "0F-prefix" group.
@@ -343,11 +340,9 @@ mnlist label byte
 	 variant AGRP(6,6), 16
 	 endvariant
 	mne DW, ASM_DW	; ofs=13Dh
-if MMXSUPP
 	mne EMMS	; ofs=13Fh
 	 variant 177h, 0, , ASM_MACH5
 	 endvariant
-endif
 	mne ENTER	; ofs=143h
 	 variant 0c8h, 18, , ASM_MACH1
 	 endvariant
@@ -1003,7 +998,6 @@ endif
 	 variant 124h, 74, , ASM_MACH3
 	 variant 126h, 75, , ASM_MACH3
 	 endvariant
-if MMXSUPP
 	mne MOVD	; ofs=50Dh
 	 variant 16eh, 76, , ASM_MACH5
 	 variant 17eh, 77, , ASM_MACH5
@@ -1012,7 +1006,6 @@ if MMXSUPP
 	 variant 16fh, 78, , ASM_MACH5
 	 variant 17fh, 79, , ASM_MACH5
 	 endvariant
-endif
 	mne MOVSB	; ofs=51Bh
 	 variant 0a4h, 0
 	 endvariant

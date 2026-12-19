@@ -1,6 +1,6 @@
 
-;--- debugger entries for ring0 protected-mode, with support for v86
-;--- a) exceptions ( 0, 1, 3, 6, 7, C, D, E )
+;--- debugger entries for PL0 protected-mode, with support for v86
+;--- a) exceptions ( 0, 1, 2, 3, 6, 7, C, D, E )
 ;--- b) sysreq pressed
 
 ;--- since the code is very low-level and modifies the IDT directly, there's
@@ -23,16 +23,22 @@ SAFESS equ 1
 
 	.386
 
+;--- CPU 32-bit IRET stack frame
+
 IRET32 struct
 _eip	dd ?
 _cs		dd ?
 _efl	dd ?
 IRET32 ends
 
+;--- CPU 32-bit IRET stack frame on exceptions with error code
+
 FAULT32 struct
 _errc   dd ?
     IRET32 <>
 FAULT32 ends
+
+;--- trappv.inc stack frame on exceptions
 
 EXCFR struct
 _ret dw ?
@@ -377,9 +383,18 @@ endif
 	ret 2
 
 ;--- exceptions without error code
+;--- current frame:
+;--- 
+;--- +0: _ret dw ?
+;--- +2: wMsg dw ?
+;--- +4: IRET32 <>
+
 intrtnp1:
 	@checkss
-	push dword ptr [esp]	; add a fake "error code" to the stack frame
+	push dword ptr [esp]	; copy _ret and wMsg
+if 1
+	mov [esp].EXCFR._errc,0 ; clear fake error code
+endif
 
 ;--- Common interrupt routine.
 

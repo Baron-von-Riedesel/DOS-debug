@@ -50,7 +50,7 @@
 ;       - hide debug's IVT vectors 0,1,3 for d(i)? Alternately, init them only when the
 ;         first G/P/T cmd is run, like MS Debug does for 1 & 3?
 
-VERSION    textequ <2.51>
+VERSION    textequ <2.52>
 
 	option casemap:none
 	option proc:private
@@ -143,6 +143,12 @@ VDD        equ 0
 DISPPL0STK equ 0	;1=display ring 0 stack in register dump
 CHECKFSGS  equ 1	;1=check if FS/GS registers can be loaded
 CHKIOPL    equ 1	;1=don't stop if GPF cause of IOPL==0 and iosensitive instr
+ ifndef RSCMD
+RSCMD      equ 0	;1=support rs cmd
+ endif
+ ifndef RTCMD
+RTCMD      equ 0	;1=support rt cmd
+ endif
  ifndef BCMD
 BCMD       equ 1
  endif
@@ -161,6 +167,9 @@ NOEXTENDER equ 1	;1=don't assume DPMI host includes a DOS extender
 WIN9XSUPP  equ 1	;1=avoid to hook DPMI entry when running in Win9x
 DOSEMU     equ 1	;1=avoid to hook DPMI entry when running in DosEmu
 DISPHOOK   equ 1	;1=display "DPMI entry hooked..."
+ ifndef CATCHEXC02
+CATCHEXC02 equ 0	;1=catch exception 02h (NMI) in protected-mode
+ endif
  ifndef CATCHEXC06
 CATCHEXC06 equ 0	;1=catch exception 06h in protected-mode
  endif
@@ -224,6 +233,9 @@ WCMDFILE   = 0
 USESDA     = 0
 INT22      = 0
 INT2324    = 0
+ ifndef TRIGGERNMI
+TRIGGERNMI = 0
+ endif
 elseif BOOTDBG
 CATCHINT06 = 1
 DICMD      = 1
@@ -274,6 +286,8 @@ ifndef CATCHINT01
 CATCHINT01 equ 1	;catch INT 01 (single-step)
 endif
 ifndef CATCHINT02
+;--- a programmed INT 02 is no exception; in v86 mode, if VME is on, bit in interrupt
+;--- redirection bitmap must be set if INT 02 is to appear in protected-mode!
 CATCHINT02 equ 0	;catch INT 02 (nmi)
 endif
 ifndef CATCHINT03
@@ -303,6 +317,7 @@ NOEXC01INDBG equ 1	;v2.01: ignore unexpected debug exceptions in debug itself
 endif
 
 ife ?DPMI
+CATCHEXC02 equ 0
 CATCHEXC06 equ 0
 CATCHEXC07 equ 0
 CATCHEXC0C equ 0
@@ -534,6 +549,12 @@ endif
 	dw m_cmd
 if LCMDFILE or WCMDFILE
 	dw n_cmd
+elseif RING0
+ if TRIGGERNMI
+	dw nm_cmd
+ else
+	dw cmd_error
+ endif
 else
 	dw cmd_error
 endif
@@ -1116,6 +1137,10 @@ endif
 	db 'set FPU mode', TAB, 'MC [2|N] (2=287,N=no FPU)',CR,LF
 if LCMDFILE or WCMDFILE
 	db 'set name', TAB, 'N [[drive:][path]progname [arglist]]',CR,LF
+elseif RING0
+ if TRIGGERNMI
+	db 'trigger NMI', TAB, 'NM',CR,LF
+ endif
 endif
 	db 'output', TAB, TAB, 'O[W|D] port value',CR,LF
 	db 'proceed', TAB, TAB, 'P [=address] [count]',CR,LF
@@ -1133,6 +1158,11 @@ if MMXSUPP
 	db 'MMX register', TAB, 'RM',CR,LF
 endif
 	db 'FPU register', TAB, 'RN',CR,LF
+if RING0
+ if RTCMD
+	db 'reboot', TAB, TAB, 'RT',CR,LF
+ endif
+endif
 	db 'toggle 386 regs', TAB, 'RX',CR,LF
 	db 'search', TAB, TAB, 'S range list',CR,LF
 if ?DPMI eq 0
@@ -1224,7 +1254,7 @@ obsolete db '[obsolete]'
 
 int0msg	db 'Divide error',CR,LF,'$'
 int1msg	db 'Unexpected single-step interrupt',CR,LF,'$'
-if CATCHINT02
+if CATCHINT02 or CATCHEXC02
 int2msg	db 'NMI',CR,LF,'$'
 endif
 int3msg	db 'Unexpected breakpoint interrupt',CR,LF,'$'
@@ -1258,7 +1288,7 @@ endif
 
 EXC00MSG equ offset int0msg  - offset int0msg
 EXC01MSG equ offset int1msg  - offset int0msg
-if CATCHINT02
+if CATCHINT02 or CATCHEXC02
 EXC02MSG equ offset int2msg  - offset int0msg
 endif
 EXC03MSG equ offset int3msg  - offset int0msg
@@ -6436,6 +6466,38 @@ rn_cmd proc
 	ret
 rn_cmd endp
 
+if RING0
+ if RSCMD
+rs_cmd proc
+	.386p
+	call skipwhite
+	call chkeol
+	mov ax,"RC"
+	stosw
+	mov ax,'=0'
+	stosw
+	mov eax,cr0
+	call hexdword
+	call putsline
+	ret
+rs_cmd endp
+ endif
+ if RTCMD
+rt_cmd proc
+	lodsb
+	call chkeol
+	xor ax,ax
+	push ax
+	push ax
+	push ax
+	.386p
+	lidt fword ptr [esp]
+	int 3
+rt_cmd endp
+ endif
+
+endif
+
 ;--- R command - manipulate registers.
 
 r_cmd proc
@@ -6451,6 +6513,16 @@ r_cmd proc
 if MMXSUPP
 	cmp al,'M'
 	je rm_cmd
+endif
+if RING0
+ if RSCMD
+	cmp al,'S'
+	je rs_cmd
+ endif
+ if RTCMD
+	cmp al,'T'
+	je rt_cmd
+ endif
 endif
 	cmp al,'N'
 	je rn_cmd
@@ -6698,6 +6770,25 @@ isv86_2:
 	jmp int21ah9
 
 sk_cmd endp
+
+ if TRIGGERNMI
+
+;--- not implemented yet
+
+nm_cmd proc
+	cmp ah,'n'
+	jnz @F
+	or al,TOLOWER
+	cmp al, 'm'
+	jz nm_cmd
+@@:
+	jmp cmd_error
+nm_cmd:
+	
+	ret
+nm_cmd endp
+
+ endif
 
 endif
 

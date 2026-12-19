@@ -160,7 +160,7 @@ dis_optab label word
 	dw dop_st1, dop_sti,     dop_cr										;09-11
 	dw dop_dr,   dop_tr,     dop_segreg,  dop_imms8						;12-15
 	dw dop_imm8, dop_mmx,    dop_shosiz									;16-18
-;--- string items OP_1 .. OP_SS
+;--- operands that are simple 2-byte string items (OP_1 .. OP_SS)
 	db '1',0	;19
 	db '3',0	;20
 	db 'DX'		;21
@@ -341,7 +341,7 @@ endif
 	lea si,[mnlist+bx]	;offset of mnemonic
 	cmp si,offset mnlist+MN_BSWAP
 	jne @F				;if not BSWAP
-	call dischk32d
+	call dischk32d		;check if operand size prefix given
 	jz disbad0			;if no operand-size prefix
 @@:
 	call showop			;print out the op code (at line_out+28)
@@ -396,13 +396,21 @@ da18:
 	cmp al, OP_STR
 	xchg ax,bx			; mov bx, ax
 	mov ax,[dis_optab+bx-2]
-	jb @F				;if it's not a string
+	jb da18_nostr		;if it's not a string
+if 1 ;v2.52: check segregs if a size display should be added
+	cmp bl, OP_CS
+	jb @F
+	push ax
+	call showsizeop1
+	pop ax
+@@:
+endif
 	stosw
 	cmp ah,0
 	jnz da20			;if it's two characters
 	dec di
 	jmp da20			;done with operand
-@@:
+da18_nostr:
 	call ax				;otherwise, do something else
 da20:
 	mov al,','
@@ -438,9 +446,9 @@ txsize label byte	; items in txtabs tables
 	db N_LOCK
 
 txtabs label word
-	dw offset wtab1
-	dw offset ltabo1
-	dw offset ltaba1
+	dw offset wtab1     ; mnemonics that change with WAIT prefix
+	dw offset ltabo1    ; mnemonics that change with prefix 66h
+	dw offset ltaba1    ; mnemonics that change with prefix 67h
 	dw offset prfxtab	; movsb/w, outsb/w, cmpsb/w, lodsb/w, xlat
 	dw offset replist
 	dw offset locktab
@@ -518,6 +526,10 @@ endif
 ;	@dprintf "da21 done: preflags=%X", word ptr preflags
 	jmp da_done
 
+;--- scan table DX for opcodes if prefixes 66h/67h were detected;
+;--- DX is either ltabo1 or ltaba1 - if an instruction is found,
+;--- the mnemonic will be changed!
+
 hdl_scan_table:
 	push di
 	mov di, dx
@@ -535,10 +547,13 @@ hdl_scan_table:
 	pop di
 	ret
 
+;--- dx=offset in word table for opcodes
+
 ife ?PM
 hdl_d32:
 endif
 hdl_wait:
+	@dprintf "hdl_d32/wait, CS=16, scan opcode tab, preflags=%X", word ptr [preflags]
 	call hdl_scan_table
 	jnz disbad2
 	jmp hdl_showop		;copy op mnemonic, preserve di
@@ -547,7 +562,7 @@ if ?PM
 hdl_d32:
 	test [bCSAttr], CS32		; nothing special if CS is 16-bit
 	jz hdl_wait
-	@dprintf "hdl_d32, scan opcode tab, preflags=%X", word ptr [preflags]
+	@dprintf "hdl_d32, CS=32, scan opcode tab, preflags=%X", word ptr [preflags]
 	call hdl_scan_table
 	jnz @F
 	@dprintf "hdl_d32, CS=32: opcode found"
@@ -1482,31 +1497,32 @@ showsqreg32 endp
 
 showsizeop proc
 ;--- for PUSH imm8 add D/W to opcode if size differs from default (WORD/DWORD)
-	cmp [bInstr],6ah
+	cmp [bInstr],6ah  ;push +imm8?
 	jnz sso_skip
+showsizeop1::         ;<--- entry for PUSH/POP segregs with 66h prefix
 	call dischk32d
 if ?PM
-	mov ah,[bCSAttr]
+	mov al,[bCSAttr]
 	.286
-	shr ah,2		;40h -> 10h (=PRE32D)
+	shr al,2		;40h -> 10h (=PRE32D)
 	.8086
 else
-	mov ah,0
+	mov al,0
 endif
-	mov al,'W'
-	test ah, PRE32D
+	mov ah,0
+	test al, PRE32D
 	jnz @F
-	mov al,'D'
+	mov ah,10h
 @@:
-	xor ah,[preflags]
-	test ah, PRE32D
+	xor al,[preflags]
+	test al, PRE32D
 	jz sso_skip
-	mov [di-4],al
+	call showsize
 sso_skip:
 	ret
 showsizeop endp
 
-;--- DISCHK32D - Check for 32 bit operand size prefix (66h).
+;--- DISCHK32D - Check for (32 bit) operand size prefix (66h).
 
 dischk32d proc
 	or [preused], PRE32D

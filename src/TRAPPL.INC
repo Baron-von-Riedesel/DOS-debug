@@ -1,6 +1,6 @@
 
-;--- debugger entries for ring0 long-mode
-;--- a) exceptions ( 0, 1, 3, 6, 7, C, D, E )
+;--- debugger entries for PL0 long-mode
+;--- a) exceptions ( 0, 1, 2, 3, 6, 7, C, D, E )
 ;--- b) sysreq pressed
 
 ;--- v2.0: code changed so [run_int] is set only if entry is from
@@ -11,11 +11,15 @@ SKIPINTGPF equ 1	; ignore GPFs caused by INT xx
 
 	.386
 
-FAULT64 struct
-_errc   dd ?,?
+IRET64 struct
 _eip	dd ?,?
 _cs		dd ?,?
 _efl	dd ?,?
+IRET64 ends
+
+FAULT64 struct
+_errc   dd ?,?
+	IRET64 <>
 _esp	dd ?,?
 _ss		dd ?,?
 FAULT64 ends
@@ -178,7 +182,7 @@ intrsrq:
 	mov ds, cs:[wFlat]
 	test byte ptr ds:[418h], 4	; sysreq pressed?
 	jz exitwithpopds
-	or byte ptr [esp+2].IRET32._efl+1, 1	; set TF=1
+	or byte ptr [esp+2].IRET64._efl+1, 1	; set TF=1
 	mov ds, cs:[wDgroup]
 	or [bFlagsPM], 2	; tell debugger that single-step is caused by SysReq
 	jmp exitwithpopds
