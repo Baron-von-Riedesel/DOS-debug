@@ -25,7 +25,7 @@
 #define MAX_ASM_TAB       2048
 #define MAX_MNRECS         400
 #define MAX_SAVED_MNEMS     10
-#define MAX_SLASH_ENTRIES   20
+#define MAX_SLASH_ENTRIES   22 /* v2.52: 20 changed to 22 because RETD was added */
 #define MAX_HASH_ENTRIES    15
 #define MAX_STAR_ENTRIES    15
 #define MAX_LOCKTAB_ENTRIES 50
@@ -481,7 +481,7 @@ static int entermn(char *str, char *str_end)
 		++str;
 	}
 
-	p = xmalloc( str_end - str + 1, "mnemonic name" );
+	p = (char *)xmalloc( str_end - str + 1, "mnemonic name" );
 	mnlist[num_mnrecs].string = p;
 	mnlist[num_mnrecs].len = str_end - str;
 #ifdef NOSTRUPR
@@ -614,9 +614,9 @@ static void read_is( FILE *f1 )
 
 		/* check for '/', '#' and '*' separators */
 
-		pslash = memchr( p0, '/', p - p0 );
-		phash = memchr( p0, '#', p - p0 );
-		pstar = memchr( p0, '*', p - p0 );
+		pslash = (char *)memchr( p0, '/', p - p0 );
+		phash = (char *)memchr( p0, '#', p - p0 );
+		pstar = (char *)memchr( p0, '*', p - p0 );
 		if ( pslash != NULL ) {
 			mnem = entermn( p0, pslash );
 			add_to_asmtab( (unsigned char)ASM_D16 );
@@ -1239,7 +1239,7 @@ int main( int argc, char *argv[] )
 		p = skipwhite( p );
 		for ( i = 0;; ++i ) {
 			if ( i >= n_ol_types ) {
-				char *q = xmalloc( strlen( p ) + 1, "operand type name" );
+				char *q = (char *)xmalloc( strlen( p ) + 1, "operand type name" );
 
 				strcpy( q, p );
 				if ( n_ol_types >= MAX_OL_TYPES )

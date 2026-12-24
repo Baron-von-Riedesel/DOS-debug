@@ -187,6 +187,8 @@
  first instruction. The default start address is 100h. A blank line
  entered at the prompt causes DEBUG to exit assembly mode.
 
+ For more hints on this see "DEBUG Statements in Assembly Mode".
+
  Syntax: A [address]
 
  ---

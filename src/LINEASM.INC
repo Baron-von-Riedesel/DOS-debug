@@ -1644,25 +1644,24 @@ CONST segment
 	align 2
 
 ;--- Jump table for operand types.
-;--- order of entries in asm_jmp1 must match 
-;--- the one in dis_jmp1 / dis_optab.
 
+;--- order of entries must match the one in dis_jmp1
 asm_jmp1 label word
-	dw aop_imm, aop_rm, aop_m, aop_r_mod	;OP_IMM, OP_RM, OP_M, OP_R_MOD
-	dw aop_moffs, aop_r, aop_r_add, aop_ax	;OP_MOFFS, OP_R, OP_R_ADD, OP_AX
+	dw aop_imm,    aop_rm,   aop_m		;OP_IMM, OP_RM, OP_M
+	dw aop_r_mod,  aop_moffs,aop_r		;OP_R_MOD, OP_MOFFS, OP_R
+	dw aop_r_add,  aop_ax				;OP_R_ADD, OP_AX
 ASM_OPOFF equ $ - asm_jmp1
-
 ;--- order must match the one in dis_optab
-	dw ao17, ao17, ao17		;OP_M64, OP_MFLOAT, OP_MDOUBLE
-	dw ao17, ao17, ao17		;OP_M80, OP_MXX, OP_FARMEM
+	dw ao17,       ao17,     ao17		;OP_M64, OP_MFLOAT, OP_MDOUBLE
+	dw ao17,       ao17,     ao17		;OP_M80, OP_MXX, OP_FARMEM
 	dw aop_farimm, aop_rel8, aop_rel1632;OP_FARIMM, OP_REL8, OP_REL1632
-	dw ao29, aop_sti, aop_cr	;OP_1CHK, OP_STI, OP_CR
-	dw ao34, ao35, ao39		;OP_DR, OP_TR, OP_SEGREG
-	dw ao41, ao42, aop_mmx	;OP_IMMS8, OP_IMM8, OP_MMX
-	dw ao44, ao46, ao47		;OP_SHOSIZ, OP_1, OP_3
-	dw ao48, ao48, ao48		;OP_DX, OP_CL, OP_ST
-	dw ao48, ao48, ao48		;OP_CS, OP_DS, OP_ES
-	dw ao48, ao48, ao48		;OP_FS, OP_GS, OP_SS
+	dw aop_1chk,   aop_sti,  aop_cr		;OP_1CHK, OP_STI, OP_CR
+	dw aop_dr,     aop_tr,   aop_segreg	;OP_DR, OP_TR, OP_SEGREG
+	dw aop_imms8,  aop_imm8, aop_mmx	;OP_IMMS8, OP_IMM8, OP_MMX
+	dw aop_shosiz, ao46,     ao47		;OP_SHOSIZ, OP_1, OP_3
+	dw ao48,       ao48,     ao48		;OP_DX, OP_CL, OP_ST
+	dw ao48,       ao48,     ao48		;OP_CS, OP_DS, OP_ES
+	dw ao48,       ao48,     ao48		;OP_FS, OP_GS, OP_SS
 
 CONST ends
 
@@ -1947,7 +1946,7 @@ ao_err1:
 
 ;--- OP_1CHK - The assembler can ignore this one.
 
-ao29:
+aop_1chk:
 	pop ax			;discard return address
 	jmp ac06		;next operand
 
@@ -1983,13 +1982,13 @@ aop_cr:
 
 ;--- OP_DR
 
-ao34:
+aop_dr:
 	mov al,REG_DR	;code for DR
 	jmp ao37		;to common code
 
 ;--- OP_TR
 
-ao35:
+aop_tr:
 	mov al,[di].OPRND.reg2	;get the index
 	cmp al,3
 	jb ao_err1		;if too small
@@ -2015,7 +2014,7 @@ ao38a:
 
 ;--- OP_SEGREG
 
-ao39:
+aop_segreg:
 	mov al,[di].OPRND.reg1
 	sub al,24
 	cmp al,6
@@ -2030,16 +2029,17 @@ ao40:
 
 ;--- OP_IMMS8 - Sign-extended immediate byte (PUSH xx)
 
-ao41:
+aop_imms8:
 	and [ai.varflags],not VAR_SIZ_NEED	;added for v1.09. Ok?
 	mov ax,word ptr [di].OPRND.num+0
 	mov cl,7
 	sar al,cl
+	@dprintf "aop_imms8: ax=%X", ax
 	jmp ao43		;common code
 
 ;--- OP_IMM8 - Immediate byte
 
-ao42:
+aop_imm8:
 	mov ax,word ptr [di].OPRND.num+0
 	mov al,0
 ao43:
@@ -2057,7 +2057,7 @@ ao43r:
 
 ;--- OP_SHOSIZ - force the user to declare the size of the next operand
 
-ao44:
+aop_shosiz:
 	test [ai.varflags],VAR_SIZ_NEED
 	jz ao45			;if no testing needs to be done
 	test [ai.varflags],VAR_SIZ_GIVN

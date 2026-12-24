@@ -65,6 +65,7 @@
 #   v1.18: - "fldenvw", "fldenvd", "fstenvw", "fstenvd" variants added.
 #          - "fsavew", "fsaved", "frstorw", "frstord" variants added.
 #          - "movd" and "movq" added.
+#   v2.52: - "retd" variant added.
 
 aaa 37.
 ^0aad d5:27
@@ -338,7 +339,7 @@ rdtsc 0f31.;5
 rep f3*
 repe f3*
 repne f2*
-ret c3. c2:3B
+ret/retd c3. c2:3B
 retf/retfd cb. ca:3B
 rsm 0faa.;5
 sahf 9e.

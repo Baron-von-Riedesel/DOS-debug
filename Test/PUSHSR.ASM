@@ -20,10 +20,10 @@ endm
 
 	.code
 
-main proc c
-
+start:
 	int 3
-	ret
+	mov ax,4c00h
+	int 21h
 
 	@push cs
 ;	@pop cs
@@ -42,14 +42,6 @@ main proc c
 	nop
 	@push gs
 	@pop gs
-
-main endp
-
-start proc
-	call main
-	mov ax,4c00h
-	int 21h
-start endp
 
 	END start
 

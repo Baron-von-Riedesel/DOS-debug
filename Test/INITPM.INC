@@ -7,7 +7,9 @@
 ;--- loads hdpmi if no host found.
 ;--- switches to protected-mode, then jumps to label start32.
 
-?LOADSERVER	equ 1	;try to find HDPMI if no DPMI host has been found
+ifndef ?LOADSERVER
+?LOADSERVER	equ 0	;try to find HDPMI if no DPMI host has been found
+endif
 ?TEST386	equ 1	;1=test for 386 cpu
 
 _TEXT16 segment use16 word public 'CODE'

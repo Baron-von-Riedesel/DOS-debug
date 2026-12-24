@@ -155,11 +155,13 @@ dis_jmp1 label word
 ;   See orders of asm_jmp1 and bittab.
 
 dis_optab label word
-	dw dop_m64, dop_mfloat, dop_mdouble, dop_m80, dop_mxx,  dop_farmem	;00-05
-	dw dop_farimm, dop_rel8, dop_rel1632								;06-08
-	dw dop_st1, dop_sti,     dop_cr										;09-11
-	dw dop_dr,   dop_tr,     dop_segreg,  dop_imms8						;12-15
-	dw dop_imm8, dop_mmx,    dop_shosiz									;16-18
+	dw dop_m64,    dop_mfloat, dop_mdouble	;OP_M64, OP_MFLOAT, OP_MDOUBLE
+	dw dop_m80,    dop_mxx,    dop_farmem	;OP_M80, OP_MXX, OP_FARMEM
+	dw dop_farimm, dop_rel8,   dop_rel1632	;OP_FARIMM, OP_REL8, OP_REL1632
+	dw dop_st1,    dop_sti,    dop_cr		;OP_1CHK, OP_STI, OP_CR
+	dw dop_dr,     dop_tr,     dop_segreg	;OP_DR, OP_TR, OP_SEGREG
+	dw dop_imms8,  dop_imm8,   dop_mmx		;OP_IMMS8, OP_IMM8, OP_MMX
+	dw dop_shosiz							;OP_SHOSIZ
 ;--- operands that are simple 2-byte string items (OP_1 .. OP_SS)
 	db '1',0	;19
 	db '3',0	;20
@@ -401,7 +403,7 @@ if 1 ;v2.52: check segregs if a size display should be added
 	cmp bl, OP_CS
 	jb @F
 	push ax
-	call showsizeop1
+	call showsizeop
 	pop ax
 @@:
 endif
@@ -1242,7 +1244,10 @@ dop_segreg:
 ;--- Sign-extended immediate byte (OP_IMMS8). "push xx"
 
 dop_imms8:
+	cmp [bInstr],6ah  ;push +imm8?
+	jnz @F
 	call showsizeop
+@@:
 	call disgetbyte
 	cmp al,0
 	xchg ax,bx		;mov bl,al
@@ -1495,11 +1500,10 @@ showsqreg32 proc
 	ret
 showsqreg32 endp
 
+;--- for 'PUSH imm8' and 'PUSH/POP segregs'
+;--- add '(D)WORD PTR' if opsize prefix (66h) was read.
+
 showsizeop proc
-;--- for PUSH imm8 add D/W to opcode if size differs from default (WORD/DWORD)
-	cmp [bInstr],6ah  ;push +imm8?
-	jnz sso_skip
-showsizeop1::         ;<--- entry for PUSH/POP segregs with 66h prefix
 	call dischk32d
 if ?PM
 	mov al,[bCSAttr]

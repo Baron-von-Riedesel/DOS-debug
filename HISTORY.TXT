@@ -364,3 +364,5 @@
        - DebugR(V): RT cmd (RebooT; optional).
        - fix u cmd: PUSH/POP instructions with segment register operand and
          opsize prefix will now display a size.
+       - fix u cmd: RET/RET n with opsize prefix will change to RETD/RETD n,
+         similar to RETF/RETF n changing to RETFD/RETFD n.

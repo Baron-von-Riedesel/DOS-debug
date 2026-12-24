@@ -1118,32 +1118,33 @@ mnlist label byte
 	mne REP, ASM_LOCKREP, 0f3h	; ofs=5C6h
 	mne REPE, ASM_LOCKREP, 0f3h	; ofs=5C8h
 	mne REPNE, ASM_LOCKREP, 0f2h	; ofs=5CAh
-	mne RET	; ofs=5CCh
+	mne RET, ASM_D16	; ofs=5CCh
+	mne RETD, ASM_D32	; ofs=5CDh
 	 variant 0c3h, 0
 	 variant 0c2h, 58
 	 endvariant
-	mne RETF, ASM_D16	; ofs=5D1h
-	mne RETFD, ASM_D32	; ofs=5D2h
+	mne RETF, ASM_D16	; ofs=5D3h
+	mne RETFD, ASM_D32	; ofs=5D4h
 	 variant 0cbh, 0
 	 variant 0cah, 58
 	 endvariant
-	mne RSM	; ofs=5D8h
+	mne RSM	; ofs=5DAh
 	 variant 1aah, 0, , ASM_MACH5
 	 endvariant
-	mne SAHF	; ofs=5DCh
+	mne SAHF	; ofs=5DEh
 	 variant 09eh, 0
 	 endvariant
-	mne SAL	; ofs=5DFh
+	mne SAL	; ofs=5E1h
 	 variant AGRP(11,4), 55
 	 variant AGRP(12,4), 56
 	 variant AGRP(13,4), 57, , ASM_MACH1
 	 endvariant
-	mne SAR	; ofs=5E7h
+	mne SAR	; ofs=5E9h
 	 variant AGRP(11,7), 55
 	 variant AGRP(12,7), 56
 	 variant AGRP(13,7), 57, , ASM_MACH1
 	 endvariant
-	mne SEG	; ofs=5EFh
+	mne SEG	; ofs=5F1h
 	 variant 026h, 64
 	 variant 02eh, 65
 	 variant 036h, 66
@@ -1151,209 +1152,209 @@ mnlist label byte
 	 variant 064h, 68
 	 variant 065h, 69
 	 endvariant
-	mne ES, ASM_SEG, 026h	; ofs=5FCh
-	mne CS, ASM_SEG, 02eh	; ofs=5FEh
-	mne SS, ASM_SEG, 036h	; ofs=600h
-	mne DS, ASM_SEG, 03eh	; ofs=602h
-	mne FS, ASM_SEG, 064h	; ofs=604h
-	mne GS, ASM_SEG, 065h	; ofs=606h
-	mne SHL	; ofs=608h
+	mne ES, ASM_SEG, 026h	; ofs=5FEh
+	mne CS, ASM_SEG, 02eh	; ofs=600h
+	mne SS, ASM_SEG, 036h	; ofs=602h
+	mne DS, ASM_SEG, 03eh	; ofs=604h
+	mne FS, ASM_SEG, 064h	; ofs=606h
+	mne GS, ASM_SEG, 065h	; ofs=608h
+	mne SHL	; ofs=60Ah
 	 variant AGRP(11,4), 55
 	 variant AGRP(12,4), 56
 	 variant AGRP(13,4), 57, , ASM_MACH1
 	 endvariant
-	mne SHR	; ofs=610h
+	mne SHR	; ofs=612h
 	 variant AGRP(11,5), 55
 	 variant AGRP(12,5), 56
 	 variant AGRP(13,5), 57, , ASM_MACH1
 	 endvariant
-	mne SBB	; ofs=618h
+	mne SBB	; ofs=61Ah
 	 variant AGRP(0,3), 3, ASM_LOCKABLE
 	 variant 01ch, 1
 	 variant AGRP(1,3), 2, ASM_LOCKABLE
 	 variant 018h, 4, ASM_LOCKABLE
 	 variant 01ah, 5
 	 endvariant
-	mne SCASB	; ofs=626h
+	mne SCASB	; ofs=628h
 	 variant 0aeh, 0
 	 endvariant
-	mne SCASW, ASM_D16	; ofs=629h
-	mne SCASD, ASM_D32	; ofs=62Ah
+	mne SCASW, ASM_D16	; ofs=62Bh
+	mne SCASD, ASM_D32	; ofs=62Ch
 	 variant 0afh, 0
 	 endvariant
-	mne SETA	; ofs=62Eh
+	mne SETA	; ofs=630h
 	 variant 197h, 59, , ASM_MACH3
 	 endvariant
-	mne SETAE	; ofs=632h
+	mne SETAE	; ofs=634h
 	 variant 193h, 59, , ASM_MACH3
 	 endvariant
-	mne SETB	; ofs=636h
+	mne SETB	; ofs=638h
 	 variant 192h, 59, , ASM_MACH3
 	 endvariant
-	mne SETBE	; ofs=63Ah
+	mne SETBE	; ofs=63Ch
 	 variant 196h, 59, , ASM_MACH3
 	 endvariant
-	mne SETC	; ofs=63Eh
+	mne SETC	; ofs=640h
 	 variant 192h, 59, , ASM_MACH3
 	 endvariant
-	mne SETE	; ofs=642h
+	mne SETE	; ofs=644h
 	 variant 194h, 59, , ASM_MACH3
 	 endvariant
-	mne SETG	; ofs=646h
+	mne SETG	; ofs=648h
 	 variant 19fh, 59, , ASM_MACH3
 	 endvariant
-	mne SETGE	; ofs=64Ah
+	mne SETGE	; ofs=64Ch
 	 variant 19dh, 59, , ASM_MACH3
 	 endvariant
-	mne SETL	; ofs=64Eh
+	mne SETL	; ofs=650h
 	 variant 19ch, 59, , ASM_MACH3
 	 endvariant
-	mne SETLE	; ofs=652h
+	mne SETLE	; ofs=654h
 	 variant 19eh, 59, , ASM_MACH3
 	 endvariant
-	mne SETNA	; ofs=656h
+	mne SETNA	; ofs=658h
 	 variant 196h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNAE	; ofs=65Ah
+	mne SETNAE	; ofs=65Ch
 	 variant 192h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNB	; ofs=65Eh
+	mne SETNB	; ofs=660h
 	 variant 193h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNBE	; ofs=662h
+	mne SETNBE	; ofs=664h
 	 variant 197h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNC	; ofs=666h
+	mne SETNC	; ofs=668h
 	 variant 193h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNE	; ofs=66Ah
+	mne SETNE	; ofs=66Ch
 	 variant 195h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNG	; ofs=66Eh
+	mne SETNG	; ofs=670h
 	 variant 19eh, 59, , ASM_MACH3
 	 endvariant
-	mne SETNGE	; ofs=672h
+	mne SETNGE	; ofs=674h
 	 variant 19ch, 59, , ASM_MACH3
 	 endvariant
-	mne SETNL	; ofs=676h
+	mne SETNL	; ofs=678h
 	 variant 19dh, 59, , ASM_MACH3
 	 endvariant
-	mne SETNLE	; ofs=67Ah
+	mne SETNLE	; ofs=67Ch
 	 variant 19fh, 59, , ASM_MACH3
 	 endvariant
-	mne SETNO	; ofs=67Eh
+	mne SETNO	; ofs=680h
 	 variant 191h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNP	; ofs=682h
+	mne SETNP	; ofs=684h
 	 variant 19bh, 59, , ASM_MACH3
 	 endvariant
-	mne SETNS	; ofs=686h
+	mne SETNS	; ofs=688h
 	 variant 199h, 59, , ASM_MACH3
 	 endvariant
-	mne SETNZ	; ofs=68Ah
+	mne SETNZ	; ofs=68Ch
 	 variant 195h, 59, , ASM_MACH3
 	 endvariant
-	mne SETO	; ofs=68Eh
+	mne SETO	; ofs=690h
 	 variant 190h, 59, , ASM_MACH3
 	 endvariant
-	mne SETP	; ofs=692h
+	mne SETP	; ofs=694h
 	 variant 19ah, 59, , ASM_MACH3
 	 endvariant
-	mne SETPE	; ofs=696h
+	mne SETPE	; ofs=698h
 	 variant 19ah, 59, , ASM_MACH3
 	 endvariant
-	mne SETPO	; ofs=69Ah
+	mne SETPO	; ofs=69Ch
 	 variant 19bh, 59, , ASM_MACH3
 	 endvariant
-	mne SETS	; ofs=69Eh
+	mne SETS	; ofs=6A0h
 	 variant 198h, 59, , ASM_MACH3
 	 endvariant
-	mne SETZ	; ofs=6A2h
+	mne SETZ	; ofs=6A4h
 	 variant 194h, 59, , ASM_MACH3
 	 endvariant
-	mne SGDT	; ofs=6A6h
+	mne SGDT	; ofs=6A8h
 	 variant AGRP(7,0), 29, , ASM_MACH2
 	 endvariant
-	mne SIDT	; ofs=6AAh
+	mne SIDT	; ofs=6ACh
 	 variant AGRP(7,1), 29, , ASM_MACH2
 	 endvariant
-	mne SHLD	; ofs=6AEh
+	mne SHLD	; ofs=6B0h
 	 variant 1a4h, 60, , ASM_MACH3
 	 variant 1a5h, 61, , ASM_MACH3
 	 endvariant
-	mne SHRD	; ofs=6B5h
+	mne SHRD	; ofs=6B7h
 	 variant 1ach, 60, , ASM_MACH3
 	 variant 1adh, 61, , ASM_MACH3
 	 endvariant
-	mne SLDT	; ofs=6BCh
+	mne SLDT	; ofs=6BEh
 	 variant AGRP(8,0), 40, , ASM_MACH2
 	 endvariant
-	mne SMSW	; ofs=6C0h
+	mne SMSW	; ofs=6C2h
 	 variant AGRP(7,4), 40, , ASM_MACH2
 	 endvariant
-	mne STC	; ofs=6C4h
+	mne STC	; ofs=6C6h
 	 variant 0f9h, 0
 	 endvariant
-	mne STD	; ofs=6C7h
+	mne STD	; ofs=6C9h
 	 variant 0fdh, 0
 	 endvariant
-	mne STI	; ofs=6CAh
+	mne STI	; ofs=6CCh
 	 variant 0fbh, 0
 	 endvariant
-	mne STOSB	; ofs=6CDh
+	mne STOSB	; ofs=6CFh
 	 variant 0aah, 0
 	 endvariant
-	mne STOSW, ASM_D16	; ofs=6D0h
-	mne STOSD, ASM_D32	; ofs=6D1h
+	mne STOSW, ASM_D16	; ofs=6D2h
+	mne STOSD, ASM_D32	; ofs=6D3h
 	 variant 0abh, 0
 	 endvariant
-	mne STR	; ofs=6D5h
+	mne STR	; ofs=6D7h
 	 variant AGRP(8,1), 41, , ASM_MACH2
 	 endvariant
-	mne SUB	; ofs=6D9h
+	mne SUB	; ofs=6DBh
 	 variant AGRP(0,5), 3, ASM_LOCKABLE
 	 variant 02ch, 1
 	 variant AGRP(1,5), 2, ASM_LOCKABLE
 	 variant 028h, 4, ASM_LOCKABLE
 	 variant 02ah, 5
 	 endvariant
-	mne TEST	; ofs=6E7h
+	mne TEST	; ofs=6E9h
 	 variant 0a8h, 1
 	 variant AGRP(6,0), 2
 	 variant 084h, 4
 	 variant 084h, 5
 	 endvariant
-	mne VERR	; ofs=6F0h
+	mne VERR	; ofs=6F2h
 	 variant AGRP(8,4), 41, , ASM_MACH2
 	 endvariant
-	mne VERW	; ofs=6F4h
+	mne VERW	; ofs=6F6h
 	 variant AGRP(8,5), 41, , ASM_MACH2
 	 endvariant
-	mne WAIT	; ofs=6F8h
+	mne WAIT	; ofs=6FAh
 	 variant 09bh, 0
 	 endvariant
-	mne WBINVD	; ofs=6FBh
+	mne WBINVD	; ofs=6FDh
 	 variant 109h, 0, , ASM_MACH4
 	 endvariant
-	mne WRMSR	; ofs=6FFh
+	mne WRMSR	; ofs=701h
 	 variant 130h, 0, , ASM_MACH5
 	 endvariant
-	mne XADD	; ofs=703h
+	mne XADD	; ofs=705h
 	 variant 1c0h, 4, ASM_LOCKABLE, ASM_MACH4
 	 endvariant
-	mne XCHG	; ofs=708h
+	mne XCHG	; ofs=70Ah
 	 variant 090h, 62
 	 variant 090h, 63
 	 variant 086h, 4, ASM_LOCKABLE
 	 variant 086h, 5, ASM_LOCKABLE
 	 endvariant
-	mne XLAT	; ofs=713h
+	mne XLAT	; ofs=715h
 	 variant 0d7h, 0
 	 endvariant
-	mne XLATB	; ofs=716h
+	mne XLATB	; ofs=718h
 	 variant 0d7h, 0
 	 endvariant
-	mne XOR	; ofs=719h
+	mne XOR	; ofs=71Bh
 	 variant AGRP(0,6), 3, ASM_LOCKABLE
 	 variant 034h, 1
 	 variant AGRP(1,6), 2, ASM_LOCKABLE

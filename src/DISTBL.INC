@@ -343,7 +343,7 @@ N_WTAB	equ ($ - wtab2) / 2
 
 ltabo1	dw 098h,0a7h,099h,015ch,019ch,019eh,015eh,06dh
 	dw 0cfh,0adh,0a5h,06fh,061h,09dh,060h,09ch
-	dw 0cbh,0cah,0afh,0abh
+	dw 0c3h,0c2h,0cbh,0cah,0afh,0abh
 ltabo2 label word
 	dw MN_CWDE
 	dw MN_CMPSD
@@ -361,6 +361,8 @@ ltabo2 label word
 	dw MN_POPFD
 	dw MN_PUSHAD
 	dw MN_PUSHFD
+	dw MN_RETD
+	dw MN_RETD
 	dw MN_RETFD
 	dw MN_RETFD
 	dw MN_SCASD
