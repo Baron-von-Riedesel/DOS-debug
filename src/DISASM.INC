@@ -23,7 +23,7 @@ DIS_I_KNOWSIZ	equ 20h	;(internal) we know the operand size of instr.
 DIS_I_MEMACC	equ 80h	;(internal) we're just accessing a mem ref ( dumpreg )
 
 OT macro num
-	exitm <num&h+OPTYPES_BASE>
+	exitm <num+OPTYPES_BASE>
 endm
 
 ;--- define "general purpose register"

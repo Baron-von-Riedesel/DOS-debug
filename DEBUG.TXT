@@ -178,9 +178,10 @@
  tell the debugger to interpret the offset value as linear address.
  ]
 
- ---
 
- The Assemble command (A) is used to enter assembly mode. In assembly
+ 3.4 Commands in Detail
+
+  The Assemble command (A) is used to enter assembly mode. In assembly
  mode, DEBUG prompts for each assembly language statement and converts
  the statement into machine code that is then stored in memory. The
  optional start address specifies the address at which to assemble the

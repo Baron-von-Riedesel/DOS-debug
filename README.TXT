@@ -173,7 +173,9 @@
          while the debugger is active.
        - the SysReq key is detected and will activate the debugger.
        - the BP/BC commands are active, allowing permanent breakpoints.
-       DebugXv is intended to help debugging fullscreen text mode programs.
+       - accepts cmdline option /Cn to redirect I/O to COMn port.
+       DebugXv is intended to help debugging fullscreen text or graphics mode
+       programs.
 
    - DebugR variants. These variants run in ring0 protected-mode. The
      binaries need additional software a) to be loaded and b) to handle the

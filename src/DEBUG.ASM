@@ -92,25 +92,16 @@ endif
 
 ;--- default assembly-time values; may be overwritten below.
 
-DGCMD      = 0		; support DG cmd
-DICMD      = 0		; support DI cmd
-DLCMD      = 0		; support DL cmd
-DMCMD      = 1		; support DM cmd
-DPCMD      = 0		; support DP cmd (dump partition)
-DPCMDR0    = 0		; support DP cmd (dump paging table, ring0 only)
-DTCMD      = 0		; support DT cmd
-DXCMD      = 0		; support DX cmd
-QCMD       = 1		; support Q cmd
-LCMD       = 1		; support L cmd
-WCMD       = 1		; support W cmd
-XCMDS      = 1		; support Xx cmds
-LCMDFILE   = 1		; support L cmd for files and N cmd
-WCMDFILE   = 1		; support W cmd for files and N cmd
-USESDA     = 1		; use SDA to get/set PSP in real-mode
-INT22      = 1		; handle int 22h ( DOS program termination )
-INT2324    = 1		; switch int 23h & 24h for debugger/debuggee
-USEFP2STR  = 0		; 1=use FloatToStr()
-FLATSS     = 0		; always 0 except for DebugRL; flat stack needed for long mode ring0 variant.
+QCMD       = 1	; support Q cmd
+LCMD       = 1	; support L cmd
+WCMD       = 1	; support W cmd
+XCMDS      = 1	; support Xx cmds
+LCMDFILE   = 1	; support L cmd for files and N cmd
+WCMDFILE   = 1	; support W cmd for files and N cmd
+USESDA     = 1	; use SDA to get/set PSP in real-mode
+INT22      = 1	; handle int 22h ( DOS program termination )
+INT2324    = 1	; switch int 23h & 24h for debugger/debuggee
+USEFP2STR  = 0	; 1=use FloatToStr()
 
 SKIPBPINDBG equ 1	; 1=breakpoints occuring while in debug are reported, won't reenter debug
 
@@ -130,7 +121,7 @@ DBGNAME2   equ <"Debug64">
 ;--- long mode needs a flat 32-bit stack inside debug!
 ;--- that's because otherwise an exception inside the PL0 debugger 
 ;--- would switch to 64-bit code with a 16-bit "flat" stack pointer.
-FLATSS     = 1	; 1=32-bit flat stack
+FLATSS     equ 1	; 1=32-bit flat stack
  else
 DBGNAME    equ <"DEB386">
 DBGNAME2   equ <"Deb386">
@@ -139,7 +130,7 @@ DBGNAME2   equ <"Deb386">
 ?PM        equ 1
 USEHWBP    equ 1	; 1=use 386 hw breakpoints
 VDD        equ 0
-;NOEXTENDER equ 0	; ??? used at all for ring0 ???
+;NOEXTENDER equ 0	; not used by PL0 variants
 DISPPL0STK equ 0	;1=display ring 0 stack in register dump
 CHECKFSGS  equ 1	;1=check if FS/GS registers can be loaded
 CHKIOPL    equ 1	;1=don't stop if GPF cause of IOPL==0 and iosensitive instr
@@ -152,12 +143,13 @@ RTCMD      equ 0	;1=support rt cmd
  ifndef BCMD
 BCMD       equ 1
  endif
-DGCMD      = 1
-DICMD      = 1
-DLCMD      = 1
-DMCMD      = 0
-DTCMD      = 1
-VXCMD      = 1
+DGCMD      equ 1
+DICMD      equ 1
+DLCMD      equ 1
+DMCMD      equ 0	;must be 0 for PL0
+DTCMD      equ 1
+SKCMD      equ 1
+VXCMD      equ 1
 elseif ?DPMI
 DBGNAME    equ <"DEBUGX">
 DBGNAME2   equ <"DebugX">
@@ -177,11 +169,11 @@ CATCHEXC06 equ 0	;1=catch exception 06h in protected-mode
 CATCHEXC07 equ 0	;1=catch exception 07h in protected-mode
  endif
 CATCHEXC0C equ 1	;1=catch exception 0Ch in protected-mode
-CATCHINT21 equ 1	;1=hook into protected-mode int 21h
- ifndef CATCHINT31
-CATCHINT31 equ 0	;1=hook DPMI int 31h
+HOOKINT21  equ 1	;1=hook into protected-mode int 21h
+ ifndef HOOKINT31
+HOOKINT31  equ 0	;1=hook DPMI int 31h
  endif
-CATCHINT41 equ 1	;1=hook into protected-mode debug interface
+HOOKINT41  equ 1	;1=hook into protected-mode debug interface
 MMXSUPP    equ 1	;1=support MMX specific commands
  ifndef USEHWBP
 USEHWBP    equ 1	;1=try to use 386 hw breakpoints (fails on NTVDM/DosEmu)
@@ -189,9 +181,9 @@ USEHWBP    equ 1	;1=try to use 386 hw breakpoints (fails on NTVDM/DosEmu)
  ifndef BCMD
 BCMD       equ 0	;BCMD=1 requires USEHWBP=1
  endif
-DICMD      = 1
-DLCMD      = 1
-DXCMD      = 1
+DICMD      equ 1
+DLCMD      equ 1
+DXCMD      equ 1
 USEFP2STR  = 1
 else
 DBGNAME    equ <"DEBUG">
@@ -222,8 +214,9 @@ CATCHINT06 = 1
 CATCHINT0C = 0
  endif
 CATCHINT0D = 1
-CATCHINT41 = 0
-DPCMDR0    = 0
+CATCHINT0E = 1
+;HOOKINT41  = 0
+;DPCMDR0    equ 0
 LCMD       = 0
 QCMD       = 0	; may be set to 1
 WCMD       = 0
@@ -233,15 +226,12 @@ WCMDFILE   = 0
 USESDA     = 0
 INT22      = 0
 INT2324    = 0
- ifndef TRIGGERNMI
-TRIGGERNMI = 0
- endif
 elseif BOOTDBG
 CATCHINT06 = 1
-DICMD      = 1
-DMCMD      = 0
-DPCMD      = 1
-DXCMD      = 1
+DICMD      equ 1
+DMCMD      equ 0
+DPCMD      equ 1
+DXCMD      equ 1
 QCMD       = 0
 WCMD       = 0
 XCMDS      = 0
@@ -262,16 +252,41 @@ ifndef VXCHG
 VXCHG      equ 0	;1=support video swap so outputs remain separated
 endif
 ifndef ALTVID
-ALTVID     equ 0    ;1=support alternate video adapter
+ALTVID     equ 0	;1=support /2 option (alternate video adapter)
+endif
+ifndef COMOPT
+COMOPT     equ 0	;1=support /Cn option
+endif
+ifndef SKCMD
+SKCMD      equ 0	;1=support SK(ip) exception cmd
+endif
+ifndef DGCMD
+DGCMD      equ 0	;1=support DG cmd (PL0 protected-mode only)
 endif
 ifndef DICMD
-DICMD      = 0
+DICMD      equ 0
+endif
+ifndef DLCMD
+DLCMD      equ 0	;1=support DL cmd (protected-mode only)
+endif
+ifndef DMCMD
+DMCMD      equ 1	;1=support DM cmd (needs DOS)
+endif
+ifndef DPCMD
+DPCMD      equ 0	;1=support DP cmd (dump partition)
+endif
+DPCMDR0    equ 0	;1=support DP cmd (dump paging table, ring0 only, untested)
+ifndef DTCMD
+DTCMD      equ 0	;1=support DT cmd (PL0 protected-mode only)
 endif
 ifndef DXCMD
-DXCMD      = 0
+DXCMD      equ 0
 endif
 ifndef VXCMD
-VXCMD      = 0
+VXCMD      equ 0
+endif
+ifndef FLATSS
+FLATSS     equ 0	; always 0 except for DebugRL; flat stack needed for long mode ring0 variant.
 endif
 
 if (DRIVER or BOOTDBG or RING0)
@@ -294,22 +309,26 @@ ifndef CATCHINT03
 CATCHINT03 equ 1	;catch INT 03 (break)
 endif
 ifndef CATCHINT06
-CATCHINT06 equ 0	;catch exception 06h
+CATCHINT06 equ 0	;catch invalid opcode exceptions
 endif
 ifndef CATCHINT07
 CATCHINT07 equ 0	;catch exception 07h
 endif
 ifndef CATCHINT0C
-CATCHINT0C equ 0	;catch exception 0Ch
+CATCHINT0C equ 0	;catch stack exceptions
 endif
 ifndef CATCHINT0D
 CATCHINT0D equ 0	;catch exception 0Dh
 endif
+ifndef CATCHINT0E
+CATCHINT0E equ 0	;catch page faults
+endif
 ifndef CATCHSYSREQ
 CATCHSYSREQ equ 0	;catch int 09h/15h (sysreq)
 endif
-ifndef CATCHINT41
-CATCHINT41 equ 0	;hook int 41h
+
+ifndef HOOKINT41
+HOOKINT41   equ 0	;hook int 41h
 endif
 
 ifndef NOEXC01INDBG
@@ -549,12 +568,6 @@ endif
 	dw m_cmd
 if LCMDFILE or WCMDFILE
 	dw n_cmd
-elseif RING0
- if TRIGGERNMI
-	dw nm_cmd
- else
-	dw cmd_error
- endif
 else
 	dw cmd_error
 endif
@@ -675,6 +688,9 @@ oldmr label word
 oldmode   db 0      ; video mode
 oldrows   db 24     ; rows - 1
 endif
+if COMOPT
+comno     db -1
+endif
 if USESDA
 pSDA	dd 0		;far16 address of DOS swappable data area (real-mode)
  if ?DPMI
@@ -755,7 +771,7 @@ eqladdr	dw 0,0,0	;optional '=' argument in G, P and T command
 ;run_cs	dw 0		;save original CS when running in G
 lastcmd	dw dmycmd
 run_intw label word
-run_int	db 0,0		;interrupt type that stopped the running
+run_int	db 0,-1		;interrupt type that stopped the running
 eqflag	db 0		;flag indicating presence of '=' argument
 bInit	db 0		;0=ensure a valid opcode is at debuggee's CS:IP
 if ?PM
@@ -830,45 +846,29 @@ else
 INTVEC textequ <DWORD>
 endif
 
+DefIntSave macro bActivate, lbl
+if bActivate
+lbl	INTVEC 0
+endif
+endm
+
 ;--- order in intsave must match order in inttab.
 ;--- for PL0 debugger variants, table exctabr0 must also match.
 
 intsave label dword
-oldi00	INTVEC 0	;saved vector i00
-if RING0 or CATCHINT01
-oldi01	INTVEC 0	;saved vector i01
-endif
-if CATCHINT02
-oldi02	INTVEC 0	;saved vector i02
-endif
-if RING0 or CATCHINT03
-oldi03	INTVEC 0	;saved vector i03
-endif
-if CATCHINT06
-oldi06	INTVEC 0	;saved vector i06
-endif
-if CATCHINT07
-oldi07	INTVEC 0	;saved vector i07
-endif
-if CATCHINT0C
-oldi0C	INTVEC 0	;saved vector i0C
-endif
-if CATCHINT0D
-oldi0D	INTVEC 0	;saved vector i0D
-endif
-if RING0
-oldi0E	INTVEC 0	;saved vector i0E
-endif
-if CATCHSYSREQ
-oldisrq	INTVEC 0	;saved vector i09/i15
-endif
-if INT22
-		INTVEC 0	;saved vector i22 ( real-mode only )
-endif
-if RING0 and CATCHINT41
-oldint41 INTVEC 0	;saved vector i41 ( protected-mode only )
-endif
-if ?DPMI ;must be last
+    DefIntSave 1, oldi00
+    DefIntSave CATCHINT01, oldi01
+    DefIntSave CATCHINT02, oldi02
+    DefIntSave CATCHINT03, oldi03
+    DefIntSave CATCHINT06, oldi06
+    DefIntSave CATCHINT07, oldi07
+    DefIntSave CATCHINT0C, oldi0C
+    DefIntSave CATCHINT0D, oldi0D
+    DefIntSave CATCHINT0E, oldi0E
+    DefIntSave CATCHSYSREQ, oldisrq
+    DefIntSave INT22		;saved vector int22 ( real-mode only )
+;    DefIntSave HOOKINT41	;saved vector int41 ( PL0 only )
+if ?DPMI ;must follow intsave array
 oldi2f	dd 0		; real-mode only
 endif
 
@@ -962,43 +962,27 @@ bInt db ?
 wOfs dw ?
 INTITEM ends
 
+DefIntTab macro bActivate, intno, ofs
+if bActivate
+	INTITEM <intno, @VecAttr ofs>
+endif
+endm
+
 ;--- must match order in intsave
 
 inttab label INTITEM
-	INTITEM <00h, @VecAttr intr00>
-if CATCHINT01
-	INTITEM <01h, @VecAttr intr01>
-endif
-if CATCHINT02
-	INTITEM <02h, @VecAttr intr02>
-endif
-if CATCHINT03
-	INTITEM <03h, @VecAttr intr03>
-endif
-if CATCHINT06
-	INTITEM <06h, @VecAttr intr06>
-endif
-if CATCHINT07
-	INTITEM <07h, @VecAttr intr07>
-endif
-if CATCHINT0C
-	INTITEM <0Ch, @VecAttr intr0C>
-endif
-if CATCHINT0D
-	INTITEM <0Dh, @VecAttr intr0D>
-endif
-if RING0
-	INTITEM <0Eh, @VecAttr intr0E>
-endif
-if CATCHSYSREQ
-	INTITEM <SYSRQINT, intrsrq>
-endif
-if INT22
-	INTITEM <22h, intr22dbg>
-endif
-if RING0 and CATCHINT41
-itab41	INTITEM <41h, intr41>
-endif
+	DefIntTab 1, 0, intr00
+	DefIntTab CATCHINT01, 1, intr01
+	DefIntTab CATCHINT02, 2, intr02
+	DefIntTab CATCHINT03, 3, intr03
+	DefIntTab CATCHINT06, 6, intr06
+	DefIntTab CATCHINT07, 7, intr07
+	DefIntTab CATCHINT0C,12, intr0C
+	DefIntTab CATCHINT0D,13, intr0D
+	DefIntTab CATCHINT0E,14, intr0E
+	DefIntTab CATCHSYSREQ,SYSRQINT, intrsrq
+	DefIntTab INT22,22h, intr22dbg
+;itab41 DefIntTab RING0 and HOOKINT41,41h, intr41
 NUMINTS = ( $ - inttab ) / sizeof INTITEM
 if ?DPMI
 	db 2Fh
@@ -1137,10 +1121,6 @@ endif
 	db 'set FPU mode', TAB, 'MC [2|N] (2=287,N=no FPU)',CR,LF
 if LCMDFILE or WCMDFILE
 	db 'set name', TAB, 'N [[drive:][path]progname [arglist]]',CR,LF
-elseif RING0
- if TRIGGERNMI
-	db 'trigger NMI', TAB, 'NM',CR,LF
- endif
 endif
 	db 'output', TAB, TAB, 'O[W|D] port value',CR,LF
 	db 'proceed', TAB, TAB, 'P [=address] [count]',CR,LF
@@ -1168,7 +1148,7 @@ endif
 if ?DPMI eq 0
 helpmsg2 label byte
 endif
-if RING0
+if SKCMD
 	db 'skip exception', TAB, 'SK',CR,LF
 endif
 	db 'trace', TAB, TAB, 'T [=address] [count]',CR,LF
@@ -1502,15 +1482,15 @@ bNoHook2F db 0	;1=int 2F, ax=1687h cannot be hooked (win3x/9x dos box, DosEmu?)
 
 ;--- pmints and pmvectors must match!
 pmvectors label fword	; vectors must be consecutive and in this order!
-if CATCHINT41
+if HOOKINT41
 oldint41  label dword
 	dw 0, 0, 0
 endif
-if CATCHINT31
+if HOOKINT31
 oldint31  label dword
 	dw 0, 0, 0
 endif
-if CATCHINT21
+if HOOKINT21
 oldint21  label dword
 	dw 0, 0, 0
 endif
@@ -1557,15 +1537,15 @@ dpmientry dd 0
 CONST segment
 
 pmints label byte     ;pmints and pmvectors must match!
-if CATCHINT41
+if HOOKINT41
 	db 41h
 	dw intr41pm
 endif
-if CATCHINT31
+if HOOKINT31
 	db 31h
 	dw intr31pm
 endif
-if CATCHINT21
+if HOOKINT21
 	db 21h
 	dw intr21pm
 endif
@@ -1650,14 +1630,14 @@ initdpmi proc
 
 	mov [dpmi32], al
 	mov byte ptr [wOfsSize], ah
-if CATCHINT21
+if HOOKINT21
 	mov [patchint21pm], cl
 endif
-if CATCHINT31
+if HOOKINT31
 	mov [patchint31pm], cl
 	mov [patchloadexcvector], cl
 endif
-if CATCHINT41
+if HOOKINT41
 	mov [patchint41pm], cl
 endif
 	mov [patchiretpm], cl
@@ -1857,7 +1837,7 @@ done:
 setdbeexc0d0e endp
 
 ;--- set debugger's exception 0d/0e when reentering it
-;--- for int 31h, ax=203h, flag [bInDbg] must be 1 if CATCHINT31 is active.
+;--- for int 31h, ax=203h, flag [bInDbg] must be 1 if HOOKINT31 is active.
 
 setdbgexc0d0e proc
 	call ispm_dbe
@@ -1889,7 +1869,7 @@ setdbgexc0d0e endp
 
 	include <TRAPD.INC>
 
-if CATCHINT21
+if HOOKINT21
 intr21pm proc
 	cmp ah,04Ch
 	jz is4c
@@ -1905,7 +1885,7 @@ is4c:
 intr21pm endp
 endif
 
-if CATCHINT31
+if HOOKINT31
 intr31pm proc
 	cmp cs:[bInDbg],0; v2.0 do nothing if debugger is active
 	jnz notinterested
@@ -1956,7 +1936,7 @@ patchfarretpm db 66h
 	retf 2
 patchfarretpmval equ byte ptr ($ - 2)
 
-if CATCHINT31
+if HOOKINT31
 excvecs db 0,1,3,0Dh,0Eh   ;v2.51: also handle exc 00
 excvecsend equ $
 _DATA segment
@@ -2017,7 +1997,7 @@ endif
 
 endif	;?DPMI
 
-if CATCHINT41
+if HOOKINT41
  if ?DPMI
 intr41pm:
  endif
@@ -2192,14 +2172,7 @@ endif
 	call stdout
 ;	mov ah,8		;use DOS
 ;	int 21h
-	mov ah,0		;v1.27: use BIOS
-if RING0
-	.386
-	call cs:[int16vec]
-	.8086
-else
-	int 16h
-endif
+	call getcharin
 	mov al,CR
 	call stdoutal
 nowait:
@@ -2398,7 +2371,7 @@ CONST ends
 	mov bp, sp
 	mov dx, ss
 	lss esp, [r0SSEsp]
-	int 22h		; win396 debugger interface
+	int 22h		; win386 debugger interface
 	mov ss, dx
 	mov sp, bp
 
@@ -3858,21 +3831,17 @@ ee9:
 ife RING0
 	call InDos      ;v1.27: use BIOS if InDOS
 	jnz @F
+ if COMOPT
+	cmp [comno],-1
+	jnz @F
+ endif
 	mov ah,8		;console input without echo
 ;	int 21h         ;v1.29: don't use INT instruction;
 	call doscall	;might make debuggee run if int 21h is intercepted
 	jmp ee10
 @@:
 endif
-	mov ah,0
-if RING0
-	.386
-	call cs:[int16vec]
-	.8086
-else
-	int 16h
-endif
-
+	call getcharin
 ee10:
 	cmp al,' '
 	je e_spcr		;if done with this byte
@@ -4372,7 +4341,7 @@ if ?PM
 endif
 	mov [regs.rIP], bx	; decrement (E)IP
 if RING0
-	mov [run_int], -1	; v2.0: reset entry ( so SK cmd won't accept soft bps )
+	mov [run_int+1], -1	; v2.0: reset entry ( so SK cmd won't accept soft bps )
 endif
 gg_ok:
 	call dumpregs	; then just display register dump
@@ -6668,7 +6637,7 @@ rr_err:
 errorj9:
 	jmp cmd_error
 
-if RING0
+if SKCMD or VXCMD
 
 CONST segment
 
@@ -6695,15 +6664,28 @@ SIZEEXCTAB equ $ - offset exctabr0
 
 noskip db "No exception to skip",13,10,'$'
 yesskip db "Exception skipped",13,10,'$'
-
+if ?DPMI and SKCMD
+noskinpm db "Not supported in protected-mode",13,10,'$'
+endif
 CONST ends
+
+endif
+
+if SKCMD
 
 ;--- skip exception.
 ;--- actually, the only exceptions that cannot be skipped
 ;--- are breakpoints set by the debugger itself.
 
 sk_cmd proc
-	.386
+ if ?DPMI
+	call ispm_dbe
+	jz @F
+;--- sk cmd for DPMI not implemented - protected-mode vectors aren't saved!
+	mov dx, offset noskinpm
+	jmp int21ah9
+@@:
+ endif
 	mov dl, [run_int+1]
 	and dl, 1Fh
 	mov cx, SIZEEXCTAB
@@ -6719,12 +6701,14 @@ sk_cmd proc
 	jmp int21ah9
 found:
 	xchg si, bx
+ if RING0
+	.386
 	mov ebx, dword ptr [regs.rSP]
 	mov dx, [regs.rSS]
- if V86M
+  if V86M
 	test byte ptr [regs.rFL+2], 2
 	jnz isv86
- endif
+  endif
 	lar ax, [regs.rCS]
 	and ah, 60h				; exception occured in ring 0?
 	jz @F					; then there's no stack switch.
@@ -6733,7 +6717,7 @@ isv86:
 	mov dx, [regs.r0SS]
 	@dprintf "sk: r3 exc, old r0 ss:esp=%X:%lX, vec=%X", dx, ebx, si
 	sub ebx, 2*4			; and correct esp for saved r3 ss:esp
- if V86M
+  if V86M
 	test byte ptr [regs.rFL+2], 2
 	jz isv86_2
 	sub ebx, 4*4			; for v86-mode, space for saved r3 regs es,ds,fs,gs
@@ -6744,7 +6728,7 @@ isv86:
 	mov [regs.rFS], ax
 	mov [regs.rGS], ax
 isv86_2:
- endif
+  endif
 @@:
 ;--- dx=ss, ebx=esp, esi -> intsave entry for exception
 	bt [run_intw], 15	; exc with error code?
@@ -6760,42 +6744,39 @@ isv86_2:
 	lodsw
 	mov [regs.rCS], ax
 	mov [u_addr+4], ax
-
 	pushf
 	pop ax
 	mov byte ptr [regs.rFL+1], ah
+ else
+	mov di, [regs.rSP]
+	mov es, [regs.rSS]
+	sub di,3*2
+	mov [regs.rSP],di
+	lodsw
+	mov [u_addr], ax
+	xchg ax,[regs.rIP]
+	stosw
+	lodsw
+	mov [u_addr+4], ax
+	xchg ax,[regs.rCS]
+	stosw
+	mov ax, [regs.rFL]
+	stosw
+	and byte ptr [regs.rFL+1], not 3
+ endif
 
-	mov [run_int+1], -1		; reset run_int, so skip is "deactivated" for this time
+	mov [run_int+1], -1		; reset run_int, so skip can't be run a second time
 	mov dx, offset yesskip
 	jmp int21ah9
 
 sk_cmd endp
-
- if TRIGGERNMI
-
-;--- not implemented yet
-
-nm_cmd proc
-	cmp ah,'n'
-	jnz @F
-	or al,TOLOWER
-	cmp al, 'm'
-	jz nm_cmd
-@@:
-	jmp cmd_error
-nm_cmd:
-	
-	ret
-nm_cmd endp
-
- endif
 
 endif
 
 ;--- S command - search for a string of bytes.
 
 s_cmd proc
-if RING0
+if SKCMD
 	cmp ah,'s'
 	jnz @F
 	or al,TOLOWER
@@ -7662,6 +7643,10 @@ int21ah9:
 ife RING0
  if 1 ;v2.0: check InDos, if set use stdout()
 	call InDos
+	jnz use_stdout
+ endif
+ if COMOPT
+	cmp [comno],-1
 	jnz use_stdout
  endif
 	mov ah,9
@@ -9175,14 +9160,7 @@ v_cmd proc
 	mov ah, 2          ; set cursor pos of page in BH
 	int 10h
  endif
-	mov ah, 0
-if RING0
-	.386
-	call cs:[int16vec]
-	.8086
-else
-	int 16h
-endif
+	call getcharin
 	mov al, 1
 	call swapscreen
 	ret
@@ -9574,6 +9552,34 @@ else
 endif
 	ret
 
+getcharin:
+	mov ah,0
+if RING0
+	.386
+	call cs:[int16vec]
+	.8086
+else
+ if COMOPT
+	cmp [comno],-1
+	jnz getcomin
+ endif
+	int 16h
+endif
+	ret
+if COMOPT
+getcomin:
+	push dx
+@@:
+	mov dl,[comno]
+	mov dh,0
+	mov ah,2
+	int 14h
+	and ah,ah   ;timeout?
+	js @B
+	pop dx
+	ret
+endif
+
 stdoutal:
 	push cx
 	push dx
@@ -9653,6 +9659,10 @@ endif
 	mov dx,offset line_in
 	call InDos
 	jnz rawinput
+if COMOPT
+	cmp [comno],-1
+	jnz rawinput
+endif
 ife RING0
 	mov ah,0ah		;buffered keyboard input
 	call doscall
@@ -9672,14 +9682,7 @@ rawinput:
 	inc dx
 	mov di,dx
 rawnext:
-	mov ah,0
-if RING0
-	.386
-	call cs:[int16vec]
-	.8086
-else
-	int 16h
-endif
+	call getcharin
 	cmp al,0
 	jz rawnext
 	cmp al,0E0h
@@ -11241,11 +11244,13 @@ puts:
 ;--- modifies ax
 
 stdout proc
-if RING0
 	push bx
-else
+ife RING0
+ if COMOPT
+	cmp [comno],-1
+	jnz @F
+ endif
 	call InDos
-	push bx
 	jnz @F
 	mov bx,1		;standard output
 	mov ah,40h		;write to file
@@ -11262,20 +11267,43 @@ nextchar:
 	mov bh,[vpage]	;v2.0: use the current video page
 	cmp al, TAB		;v2.0: handle tabs
 	jz istab
-	mov ah,0Eh
-if RING0
-	.386
-	call [int10vec]
-	.8086
-else
-	int 10h
-endif
-donetab:
+	call outchar
+donechar:
 	loop nextchar
 	pop si
 nooutput:
 	pop bx
 	ret
+outchar:
+	mov ah,0Eh
+outchar1:
+if RING0
+	.386
+	call [int10vec]
+	.8086
+else
+ if COMOPT
+	cmp [comno],-1
+	jnz is_com
+ endif
+	int 10h
+endif
+	ret
+if COMOPT
+is_com:
+	cmp ah,3	;get cursor pos?
+	jz @F
+	push dx
+	mov dl,[comno]
+	mov dh,0
+	mov ah,1
+	int 14h
+	pop dx
+	ret
+@@:
+	mov dl,0
+	ret
+endif
 
 ;--- interpret TAB in BIOS output
 
@@ -11283,30 +11311,18 @@ istab:
 	push cx
 	push dx
 	mov ah, 3
-if RING0
-	.386
-	call [int10vec]
-	.8086
-else
-	int 10h
-endif
+	call outchar1
 	mov cl, dl
 	and cx, 7	; 0  1  2  3  4  5  6  7
 	sub cl, 8	;-8 -7 -6 -5 -4 -3 -2 -1
 	neg cl		; 8  7  6  5  4  3  2  1
 @@:
-	mov ax, 0E20h
-if RING0
-	.386
-	call [int10vec]
-	.8086
-else
-	int 10h
-endif
+	mov al, ' '
+	call outchar
 	loop @B
 	pop dx
 	pop cx
-	jmp donetab
+	jmp donechar
 
 stdout endp
 
@@ -11489,13 +11505,13 @@ uninstall proc
 	mov si, offset inttab
 	mov di, offset intsave
 @@:
-	movzx edx, byte ptr [si]
+	movzx edx, [si].INTITEM.bInt
 	shl edx, 3
-	mov eax, [di]
+	mov eax, [di]   ; get saved 32-bit offset
 	mov es:[ebx+edx+0], ax
 	shr eax, 16
 	mov es:[ebx+edx+6], ax
-	mov ax, [di+4]
+	mov ax, [di+4]  ; get saved selector
 	mov es:[ebx+edx+2], ax
 	add si, sizeof INTITEM
 	add di, sizeof INTVEC
@@ -11615,14 +11631,17 @@ ife (DRIVER or BOOTDBG or RING0)
 
 imsg1 db DBGNAME,' version ',@CatStr(!',%VERSION,!'),CR,LF,LF
 	db 'Usage: ', DBGNAME, ' '
- if ALTVID or USEHWBP
+ if ALTVID or USEHWBP or COMOPT
 	db '[options] '
  endif
 	db '[[drive:][path]progname [arglist]]',CR,LF
- if ALTVID or USEHWBP
+ if ALTVID or USEHWBP or COMOPT
 	db ' options:',CR,LF
   if ALTVID
 	db '  /2: use alternate video adapter for output if available',CR,LF
+  endif
+  if COMOPT
+	db '  /cn: use COM[n=1|2|3|4] for input/output',CR,LF
   endif
   if USEHWBP
 	db '  /s: hardware breakpoints switched off',CR,LF
@@ -12240,6 +12259,27 @@ noaltvid:
 	jmp contparse
 noopt2:
  endif
+	or al,20h
+ if COMOPT
+	cmp al,'c'
+	jnz nooptc
+  if RING0
+	.386
+	lodsb es:[esi]
+	.8086
+  elseif DRIVER
+	lodsb es:[si]
+  else
+	lodsb I_SRC
+  endif
+	sub al,'1'
+	jc contparse
+	cmp al,4
+	jnc contparse
+	mov [comno],al
+	jmp contparse
+nooptc:
+ endif
 
 ;--- ||| Other switches may go here.
 
@@ -12266,7 +12306,7 @@ noopt2:
 @@: 
  endif
 
- if RING0 and CATCHINT41
+ if RING0 and HOOKINT41
 	cmp al, 'i'		; /i cmdline option?
 	jnz noopti
 	mov [itab41.bInt], -1; deactivate Int 41h hook   

@@ -51,12 +51,14 @@ struct keytab {
  short key;  /* */
  short value;
  short width;
+ char *name;
+ int offset;
 };
 
 static int n_ol_types = 0;
 static struct keytab olkeydict[MAX_OL_TYPES];
-static char *olnames[MAX_OL_TYPES];  /* containes lines of INSTR.KEY */
-static int oloffset[MAX_OL_TYPES];
+//static char *olnames[MAX_OL_TYPES];  /* containes lines of INSTR.KEY */
+//static int oloffset[MAX_OL_TYPES];
 
 static int n_ords = 0;
 static struct keytab *keyord1[MAX_N_ORDS];
@@ -758,7 +760,7 @@ static void read_is( FILE *f1 )
 				if ( !asm_only )
 					for ( j = ( i == 0x90 ); j < width; ++j ) {
 						/*      ^^^^^^^^^  kludge for NOP instr. */
-						entertable(i|j, oloffset[kp->value], mnem);
+						entertable(i|j, olkeydict[kp->value].offset, mnem);
 						opmach[i | j] = machine;
 						if ( lockable ) {
 							if ( n_locktab >= MAX_LOCKTAB_ENTRIES )
@@ -870,25 +872,12 @@ static void dumptablesAsm(FILE *f2)
 	fputs( "\n;--- Operand type lists.\n"
 		";--- They were read from file INSTR.KEY.\n\n"
 		";--- They are referenced thru table opindex.\n\n"
-		"oplists label byte\n\topl 00\t;void - for instructions without operands\n", f2 );
+		"oplists label byte\n\topl  0\t;void - for instructions without operands\n", f2 );
 	for ( i = 0; i < n_ol_types; ++i ) {
-#if 0
-		unsigned char szKey[4];
-		if ( olkeydict[i].key > 0xFF ) {
-			szKey[0] = (unsigned char)(olkeydict[i].key >> 8);
-			szKey[1] = (unsigned char)(olkeydict[i].key & 0xFF);
-			szKey[2] = '\0';
-		} else {
-			szKey[0] = (unsigned char)(olkeydict[i].key);
-			szKey[1] = '\0';
-		}
-		fprintf( f2, "\topl %s, %s\t; ofs=%Xh\n", szKey, olnames[i], oloffset[i] );
-#else
-		fprintf( f2, "\topl %02X,%s\t; idx=%u, ofs=%Xh\n", i+1, olnames[i], i+1, oloffset[i] );
-#endif
+		fprintf( f2, "\topl %2u,%s\t; ofs=%Xh\n", i+1, olkeydict[i].name, olkeydict[i].offset );
 	}
 
-	fprintf( f2, "\nASMMOD\tEQU %0Xh\n", n_ol_types+1 );
+//	fprintf( f2, "\nASMMOD\tEQU %0Xh\n", n_ol_types+1 );
 //	fprintf( f2, "\nASMMOD\tEQU opidx\n" );
 
 	/* Dump out agroup_inf. */
@@ -1035,14 +1024,14 @@ static void dumptablesDis(FILE *f2)
 				int y = 0;
 				if ( optype[i + j] > OPTYPES )
 					for ( y = 1; y <= n_ol_types; y++ )
-						if ( oloffset[y-1] == optype[i + j] )
+						if ( olkeydict[y-1].offset == optype[i + j] )
 							break;
 				if ( y <= n_ol_types )
-					fprintf( f2, "OT(%02X)", y );
+					fprintf( f2, "OT(%2u)", y );
 				else
 					fail("offset not found for %u: %X", i+j, optype[i+j] );
 			} else
-				fprintf( f2, "  %03Xh", optype[i + j] );
+				fprintf( f2, "  %4u", optype[i + j] );
 			auxstr = ",";
 		}
 		fprintf( f2, "\t; %02x - %02x", i, i + 7 );
@@ -1062,14 +1051,14 @@ static void dumptablesDis(FILE *f2)
 				int y = 0;
 				if ( j > OPTYPES )
 					for ( y = 1; y <= n_ol_types; y++ )
-						if ( oloffset[y-1] == j )
+						if ( olkeydict[y-1].offset == j )
 							break;
 				if ( y <= n_ol_types)
-					fprintf( f2, "%sOT(%02X)", auxstr, y );
+					fprintf( f2, "%sOT(%2u)", auxstr, y );
 				else
 					fail("offset not found for %u: %X", i, j );
 			} else
-				fprintf( f2, "%s  %03Xh", auxstr, j );
+				fprintf( f2, "%s  %4u", auxstr, j );
 			k++;
 			if ( (k & 7) == 0 ) {
 				fprintf( f2, "\t;%02X", k-8 );
@@ -1244,8 +1233,8 @@ int main( int argc, char *argv[] )
 				strcpy( q, p );
 				if ( n_ol_types >= MAX_OL_TYPES )
 					fail( "Too many operand list types." );
-				olnames[n_ol_types] = q;
-				oloffset[n_ol_types] = offset;
+				olkeydict[n_ol_types].name = q;
+				olkeydict[n_ol_types].offset = offset;
 				for ( ;; ) {
 					++offset;
 					q = strchr(q, ',');
@@ -1255,7 +1244,7 @@ int main( int argc, char *argv[] )
 				++offset;
 				++n_ol_types;
 			}
-			if ( strcmp(p, olnames[i]) == 0 )
+			if ( strcmp(p, olkeydict[i].name) == 0 )
 				break;
 		}
 		olkeydict[n_keys].value = i;

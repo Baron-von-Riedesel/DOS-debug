@@ -7,88 +7,88 @@
 ;--- They are referenced thru table opindex.
 
 oplists label byte
-	opl 00	;void - for instructions without operands
-	opl 01,OP_ALL+OP_AX, OP_ALL+OP_IMM	; idx=1, ofs=Dh
-	opl 02,OP_ALL+OP_RM, OP_ALL+OP_IMM	; idx=2, ofs=10h
-	opl 03,OP_1632+OP_RM, OP_IMMS8	; idx=3, ofs=13h
-	opl 04,OP_ALL+OP_RM, OP_ALL+OP_R	; idx=4, ofs=16h
-	opl 05,OP_ALL+OP_R, OP_ALL+OP_RM	; idx=5, ofs=19h
-	opl 06,OP_16+OP_RM, OP_16+OP_R	; idx=6, ofs=1Ch
-	opl 07,OP_1632+OP_R, OP_1632+OP_M	; idx=7, ofs=1Fh
-	opl 08,OP_1632+OP_R, OP_1632+OP_RM	; idx=8, ofs=22h
-	opl 09,OP_32+OP_R_ADD	; idx=9, ofs=25h
-	opl 0A,OP_1632+OP_RM, OP_1632+OP_R	; idx=10, ofs=27h
-	opl 0B,OP_1632+OP_RM, OP_IMM8	; idx=11, ofs=2Ah
-	opl 0C,OP_REL1632	; idx=12, ofs=2Dh
-	opl 0D,OP_FARIMM	; idx=13, ofs=2Fh
-	opl 0E,OP_FARMEM	; idx=14, ofs=31h
-	opl 0F,OP_M64	; idx=15, ofs=33h
-	opl 10,OP_ALL+OP_RM	; idx=16, ofs=35h
-	opl 11,OP_1632+OP_R_ADD	; idx=17, ofs=37h
-	opl 12,OP_16+OP_IMM, OP_IMM8	; idx=18, ofs=39h
-	opl 13,OP_MFLOAT	; idx=19, ofs=3Ch
-	opl 14,OP_MDOUBLE	; idx=20, ofs=3Eh
-	opl 15,OP_ST, OP_STI	; idx=21, ofs=40h
-	opl 16,OP_STI, OP_ST	; idx=22, ofs=43h
-	opl 17,OP_1CHK, OP_STI, OP_ST	; idx=23, ofs=46h
-	opl 18,OP_32+OP_M	; idx=24, ofs=4Ah
-	opl 19,OP_16+OP_M	; idx=25, ofs=4Ch
-	opl 1A,OP_M80	; idx=26, ofs=4Eh
-	opl 1B,OP_STI	; idx=27, ofs=50h
-	opl 1C,OP_1CHK, OP_STI	; idx=28, ofs=52h
-	opl 1D,OP_MXX	; idx=29, ofs=55h
-	opl 1E,OP_16+OP_AX	; idx=30, ofs=57h
-	opl 1F,OP_1632+OP_R, OP_1632+OP_RM, OP_IMMS8	; idx=31, ofs=59h
-	opl 20,OP_1632+OP_R_MOD, OP_1632+OP_R, OP_IMMS8	; idx=32, ofs=5Dh
-	opl 21,OP_1632+OP_R, OP_1632+OP_RM, OP_1632+OP_IMM	; idx=33, ofs=61h
-	opl 22,OP_1632+OP_R_MOD, OP_1632+OP_R, OP_1632+OP_IMM	; idx=34, ofs=65h
-	opl 23,OP_ALL+OP_AX, OP_IMM8	; idx=35, ofs=69h
-	opl 24,OP_ALL+OP_AX, OP_DX	; idx=36, ofs=6Ch
-	opl 25,OP_3	; idx=37, ofs=6Fh
-	opl 26,OP_IMM8	; idx=38, ofs=71h
-	opl 27,OP_REL8	; idx=39, ofs=73h
-	opl 28,OP_1632+OP_RM	; idx=40, ofs=75h
-	opl 29,OP_16+OP_RM	; idx=41, ofs=77h
-	opl 2A,OP_1632+OP_RM, OP_SEGREG	; idx=42, ofs=79h
-	opl 2B,OP_SEGREG, OP_1632+OP_RM	; idx=43, ofs=7Ch
-	opl 2C,OP_ALL+OP_AX, OP_ALL+OP_MOFFS	; idx=44, ofs=7Fh
-	opl 2D,OP_ALL+OP_MOFFS, OP_ALL+OP_AX	; idx=45, ofs=82h
-	opl 2E,OP_8+OP_R_ADD, OP_8+OP_IMM	; idx=46, ofs=85h
-	opl 2F,OP_1632+OP_R_ADD, OP_1632+OP_IMM	; idx=47, ofs=88h
-	opl 30,OP_1632+OP_R, OP_SHOSIZ, OP_8+OP_RM	; idx=48, ofs=8Bh
-	opl 31,OP_1632+OP_R, OP_SHOSIZ, OP_16+OP_RM	; idx=49, ofs=8Fh
-	opl 32,OP_IMM8, OP_ALL+OP_AX	; idx=50, ofs=93h
-	opl 33,OP_DX, OP_ALL+OP_AX	; idx=51, ofs=96h
-	opl 34,OP_1632+OP_M	; idx=52, ofs=99h
-	opl 35,OP_1632+OP_IMM	; idx=53, ofs=9Bh
-	opl 36,OP_SHOSIZ, OP_IMMS8	; idx=54, ofs=9Dh
-	opl 37,OP_ALL+OP_RM, OP_1	; idx=55, ofs=A0h
-	opl 38,OP_ALL+OP_RM, OP_CL	; idx=56, ofs=A3h
-	opl 39,OP_ALL+OP_RM, OP_IMM8	; idx=57, ofs=A6h
-	opl 3A,OP_16+OP_IMM	; idx=58, ofs=A9h
-	opl 3B,OP_8+OP_RM	; idx=59, ofs=ABh
-	opl 3C,OP_1632+OP_RM, OP_1632+OP_R, OP_IMM8	; idx=60, ofs=ADh
-	opl 3D,OP_1632+OP_RM, OP_1632+OP_R, OP_CL	; idx=61, ofs=B1h
-	opl 3E,OP_1632+OP_AX, OP_1632+OP_R_ADD	; idx=62, ofs=B5h
-	opl 3F,OP_1632+OP_R_ADD, OP_1632+OP_AX	; idx=63, ofs=B8h
-	opl 40,OP_ES	; idx=64, ofs=BBh
-	opl 41,OP_CS	; idx=65, ofs=BDh
-	opl 42,OP_SS	; idx=66, ofs=BFh
-	opl 43,OP_DS	; idx=67, ofs=C1h
-	opl 44,OP_FS	; idx=68, ofs=C3h
-	opl 45,OP_GS	; idx=69, ofs=C5h
-	opl 46,OP_32+OP_R_MOD, OP_CR	; idx=70, ofs=C7h
-	opl 47,OP_CR, OP_32+OP_R_MOD	; idx=71, ofs=CAh
-	opl 48,OP_32+OP_R_MOD, OP_DR	; idx=72, ofs=CDh
-	opl 49,OP_DR, OP_32+OP_R_MOD	; idx=73, ofs=D0h
-	opl 4A,OP_32+OP_R_MOD, OP_TR	; idx=74, ofs=D3h
-	opl 4B,OP_TR, OP_32+OP_R_MOD	; idx=75, ofs=D6h
-	opl 4C,OP_MMX, OP_32+OP_RM	; idx=76, ofs=D9h
-	opl 4D,OP_32+OP_RM, OP_MMX	; idx=77, ofs=DCh
-	opl 4E,OP_MMX, OP_64+OP_RM	; idx=78, ofs=DFh
-	opl 4F,OP_64+OP_RM, OP_MMX	; idx=79, ofs=E2h
-
-ASMMOD	EQU 50h
+	opl  0	;void - for instructions without operands
+	opl  1,OP_ALL+OP_AX, OP_ALL+OP_IMM	; ofs=Dh
+	opl  2,OP_ALL+OP_RM, OP_ALL+OP_IMM	; ofs=10h
+	opl  3,OP_1632+OP_RM, OP_IMMS8	; ofs=13h
+	opl  4,OP_ALL+OP_RM, OP_ALL+OP_R	; ofs=16h
+	opl  5,OP_ALL+OP_R, OP_ALL+OP_RM	; ofs=19h
+	opl  6,OP_16+OP_RM, OP_16+OP_R	; ofs=1Ch
+	opl  7,OP_1632+OP_R, OP_1632+OP_M	; ofs=1Fh
+	opl  8,OP_1632+OP_R, OP_1632+OP_RM	; ofs=22h
+	opl  9,OP_32+OP_R_ADD	; ofs=25h
+	opl 10,OP_1632+OP_RM, OP_1632+OP_R	; ofs=27h
+	opl 11,OP_1632+OP_RM, OP_IMM8	; ofs=2Ah
+	opl 12,OP_REL1632	; ofs=2Dh
+	opl 13,OP_FARIMM	; ofs=2Fh
+	opl 14,OP_FARMEM	; ofs=31h
+	opl 15,OP_M64	; ofs=33h
+	opl 16,OP_ALL+OP_RM	; ofs=35h
+	opl 17,OP_1632+OP_R_ADD	; ofs=37h
+	opl 18,OP_16+OP_IMM, OP_IMM8	; ofs=39h
+	opl 19,OP_MFLOAT	; ofs=3Ch
+	opl 20,OP_MDOUBLE	; ofs=3Eh
+	opl 21,OP_ST, OP_STI	; ofs=40h
+	opl 22,OP_STI, OP_ST	; ofs=43h
+	opl 23,OP_1CHK, OP_STI, OP_ST	; ofs=46h
+	opl 24,OP_32+OP_M	; ofs=4Ah
+	opl 25,OP_16+OP_M	; ofs=4Ch
+	opl 26,OP_M80	; ofs=4Eh
+	opl 27,OP_STI	; ofs=50h
+	opl 28,OP_1CHK, OP_STI	; ofs=52h
+	opl 29,OP_MXX	; ofs=55h
+	opl 30,OP_16+OP_AX	; ofs=57h
+	opl 31,OP_1632+OP_R, OP_1632+OP_RM, OP_IMMS8	; ofs=59h
+	opl 32,OP_1632+OP_R_MOD, OP_1632+OP_R, OP_IMMS8	; ofs=5Dh
+	opl 33,OP_1632+OP_R, OP_1632+OP_RM, OP_1632+OP_IMM	; ofs=61h
+	opl 34,OP_1632+OP_R_MOD, OP_1632+OP_R, OP_1632+OP_IMM	; ofs=65h
+	opl 35,OP_ALL+OP_AX, OP_IMM8	; ofs=69h
+	opl 36,OP_ALL+OP_AX, OP_DX	; ofs=6Ch
+	opl 37,OP_3	; ofs=6Fh
+	opl 38,OP_IMM8	; ofs=71h
+	opl 39,OP_REL8	; ofs=73h
+	opl 40,OP_1632+OP_RM	; ofs=75h
+	opl 41,OP_16+OP_RM	; ofs=77h
+	opl 42,OP_1632+OP_RM, OP_SEGREG	; ofs=79h
+	opl 43,OP_SEGREG, OP_1632+OP_RM	; ofs=7Ch
+	opl 44,OP_ALL+OP_AX, OP_ALL+OP_MOFFS	; ofs=7Fh
+	opl 45,OP_ALL+OP_MOFFS, OP_ALL+OP_AX	; ofs=82h
+	opl 46,OP_8+OP_R_ADD, OP_8+OP_IMM	; ofs=85h
+	opl 47,OP_1632+OP_R_ADD, OP_1632+OP_IMM	; ofs=88h
+	opl 48,OP_1632+OP_R, OP_SHOSIZ, OP_8+OP_RM	; ofs=8Bh
+	opl 49,OP_1632+OP_R, OP_SHOSIZ, OP_16+OP_RM	; ofs=8Fh
+	opl 50,OP_IMM8, OP_ALL+OP_AX	; ofs=93h
+	opl 51,OP_DX, OP_ALL+OP_AX	; ofs=96h
+	opl 52,OP_1632+OP_M	; ofs=99h
+	opl 53,OP_1632+OP_IMM	; ofs=9Bh
+	opl 54,OP_SHOSIZ, OP_IMMS8	; ofs=9Dh
+	opl 55,OP_ALL+OP_RM, OP_1	; ofs=A0h
+	opl 56,OP_ALL+OP_RM, OP_CL	; ofs=A3h
+	opl 57,OP_ALL+OP_RM, OP_IMM8	; ofs=A6h
+	opl 58,OP_16+OP_IMM	; ofs=A9h
+	opl 59,OP_8+OP_RM	; ofs=ABh
+	opl 60,OP_1632+OP_RM, OP_1632+OP_R, OP_IMM8	; ofs=ADh
+	opl 61,OP_1632+OP_RM, OP_1632+OP_R, OP_CL	; ofs=B1h
+	opl 62,OP_1632+OP_AX, OP_1632+OP_R_ADD	; ofs=B5h
+	opl 63,OP_1632+OP_R_ADD, OP_1632+OP_AX	; ofs=B8h
+	opl 64,OP_ES	; ofs=BBh
+	opl 65,OP_CS	; ofs=BDh
+	opl 66,OP_SS	; ofs=BFh
+	opl 67,OP_DS	; ofs=C1h
+	opl 68,OP_FS	; ofs=C3h
+	opl 69,OP_GS	; ofs=C5h
+	opl 70,OP_32+OP_R_MOD, OP_CR	; ofs=C7h
+	opl 71,OP_CR, OP_32+OP_R_MOD	; ofs=CAh
+	opl 72,OP_32+OP_R_MOD, OP_DR	; ofs=CDh
+	opl 73,OP_DR, OP_32+OP_R_MOD	; ofs=D0h
+	opl 74,OP_32+OP_R_MOD, OP_TR	; ofs=D3h
+	opl 75,OP_TR, OP_32+OP_R_MOD	; ofs=D6h
+if MMXSUPP
+	opl 76,OP_MMX, OP_32+OP_RM	; ofs=D9h
+	opl 77,OP_32+OP_RM, OP_MMX	; ofs=DCh
+	opl 78,OP_MMX, OP_64+OP_RM	; ofs=DFh
+	opl 79,OP_64+OP_RM, OP_MMX	; ofs=E2h
+endif
 
 ;--- Assembler: data on groups.
 ;--- If HiByte == 01, it's a "0F-prefix" group.
@@ -340,9 +340,11 @@ mnlist label byte
 	 variant AGRP(6,6), 16
 	 endvariant
 	mne DW, ASM_DW	; ofs=13Dh
+if MMXSUPP
 	mne EMMS	; ofs=13Fh
 	 variant 177h, 0, , ASM_MACH5
 	 endvariant
+endif
 	mne ENTER	; ofs=143h
 	 variant 0c8h, 18, , ASM_MACH1
 	 endvariant
@@ -998,6 +1000,7 @@ mnlist label byte
 	 variant 124h, 74, , ASM_MACH3
 	 variant 126h, 75, , ASM_MACH3
 	 endvariant
+if MMXSUPP
 	mne MOVD	; ofs=50Dh
 	 variant 16eh, 76, , ASM_MACH5
 	 variant 17eh, 77, , ASM_MACH5
@@ -1006,6 +1009,7 @@ mnlist label byte
 	 variant 16fh, 78, , ASM_MACH5
 	 variant 17fh, 79, , ASM_MACH5
 	 endvariant
+endif
 	mne MOVSB	; ofs=51Bh
 	 variant 0a4h, 0
 	 endvariant

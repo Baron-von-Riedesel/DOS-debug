@@ -30,6 +30,11 @@ AGRP macro num,rfld
 	exitm <240h + num*8 + rfld>
 endm
 
+;--- variant
+;--- opcode: b0-7: opcode; b8: 1=2 byte opcode, first is 0Fh; 
+;---         opcode >= 0x200 & < 0x240: float instr; opcode >= 0x240: agroups ref
+;--- key:    index for opindex array
+
 variant macro opcode:req, key:req, lockb, machine
 ASMDATA segment
 	ifnb <lockb>
@@ -61,11 +66,13 @@ endm
 ;--- is refered to by array opindex.
 ;--- v2.50: "terminating" 0 no longer required.
 
+ASMMOD = 0
 opl macro index, value:VARARG
 OPLIST_&index equ $ - oplists
 	ifnb <value>
 	  db value
 	endif
+	ASMMOD = ASMMOD + 1
 endm
 
 ;--- flags for instruction operands.
@@ -156,17 +163,11 @@ N_REPALL equ $ - replist
 ;--- needed because the operand list items differ in size.
 
 opindex label byte
-	.radix 16t
 opidx = 0
 	repeat ASMMOD
-if opidx lt 10h
-%	db OPLIST_0&@CatStr(%opidx)
-else
 %	db OPLIST_&@CatStr(%opidx)
-endif
 opidx = opidx + 1
 	endm
-	.radix 10t
 	db offset agroups - offset oplists	; size of oplists table, required to find end of last operand list
 
 CONST ends

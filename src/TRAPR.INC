@@ -20,11 +20,22 @@ intr22:
 
 endif
 
+@SetRunInt macro intno, msg, nojmp
+if SKCMD
+	push ax
+	mov ax, msg or (intno shl 8)
+else
+	mov cs:[run_int], msg
+endif
+ifb <nojmp>
+	jmp intrtnr		;jump to register saving routine
+endif
+endm
+
 ;--- Interrupt 0 (divide error) handler.
 
 intr00:
-	mov cs:[run_int], EXC00MSG	;remember interrupt type
-	jmp intrtnr		;jump to register saving routine
+	@SetRunInt 0, EXC00MSG
 
 
 if CATCHINT01
@@ -39,8 +50,7 @@ intr01:
 	cmp cs:[bInDbg],0
 	jnz @F
  endif
-	mov cs:[run_int], EXC01MSG
-	jmp intrtnr
+	@SetRunInt 1, EXC01MSG
  if NOEXC01INDBG
 @@:
 	iret			; just ignore the exception if in debug
@@ -50,15 +60,13 @@ endif
 
 if CATCHINT02
 intr02:
-	mov cs:[run_int], EXC02MSG
-	jmp intrtnr
+	@SetRunInt 2, EXC02MSG
 endif
 
 if CATCHINT06
 
 intr06:
-	mov cs:[run_int], EXC06MSG
-	jmp intrtnr
+	@SetRunInt 6, EXC06MSG
 
 endif
 
@@ -70,8 +78,7 @@ intr07:
 	mov ax, EXC07MSG
 	jmp ue_intxx
 @@:
-	mov cs:[run_int], EXC07MSG
-	jmp intrtnr
+	@SetRunInt 7, EXC07MSG
 
 endif
 
@@ -98,8 +105,7 @@ intr0C:
 	mov ax, EXC0CMSG
 	jmp ue_intxx
 @@:
-	mov cs:[run_int], EXC0CMSG
-	jmp intrtnr
+	@SetRunInt 12, EXC0CMSG
 
 endif
 
@@ -126,8 +132,7 @@ intr0D:
 	mov ax, EXC0DMSG
 	jmp ue_intxx
 @@:
-	mov cs:[run_int], EXC0DMSG
-	jmp intrtnr
+	@SetRunInt 13, EXC0DMSG
 
 endif
 
@@ -159,8 +164,7 @@ intrsrq:
  if ?DPMI
 	inc cs:[bNoHook2F]	; disable hooking
  endif
-	mov cs:[run_int], SYSRQMSG	;remember interrupt type
-	jmp intrtnr
+	@SetRunInt -1,SYSRQMSG
 
 endif
 
@@ -174,11 +178,15 @@ if SKIPBPINDBG
 	jmp ue_intxx
 @@:
 endif
-	mov cs:[run_int], EXC03MSG	;remember interrupt type
+	@SetRunInt 3, EXC03MSG, 0
 
 intrtnr proc
 
 	cli					;just in case
+if SKCMD
+	mov cs:[run_intw],ax
+	pop ax
+endif
 	pop cs:[regs.rIP]	;recover things from stack
 if ?PM
 	mov word ptr cs:[regs.rIP+2],0

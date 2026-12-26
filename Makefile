@@ -27,7 +27,7 @@ $(OUTD)/DEBUGXE.COM: $(DEPS) src/TRAPR.INC src/TRAPD.INC
 	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXE.COM -Fl=$(OUTD)/DEBUGXE.LST -DCATCHINT06=1 -DCATCHINT0C=1 -DCATCHINT0D=1 src/$(NAME).ASM
 $(OUTD)/DEBUGXF.COM: $(DEPS) src/TRAPR.INC src/TRAPD.INC
 	@echo creating debugxF - debugger handles exc 0,1,3, 0d and 0e in protected-mode exclusively
-	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXF.COM -Fl=$(OUTD)/DEBUGXF.LST -DCATCHINT31=1 src/$(NAME).ASM
+	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXF.COM -Fl=$(OUTD)/DEBUGXF.LST -DHOOKINT31=1 src/$(NAME).ASM
 $(OUTD)/DEBUGXG.EXE: $(DEPS) src/TRAPR.INC src/TRAPD.INC
 	@echo creating debugxG - device driver version of debugx, b cmds
 	@jwasm -nologo -D?DPMI=1 -mz  -Fo $(OUTD)/DEBUGXG.EXE -Fl=$(OUTD)/DEBUGXG.LST -DDRIVER=1 -DBCMD=1 src/$(NAME).ASM
@@ -35,19 +35,19 @@ $(OUTD)/DEBUGXU.COM: $(DEPS) src/TRAPR.INC src/TRAPD.INC
 	@echo creating debugxU - dx cmd uses unreal mode
 	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXU.COM -Fl=$(OUTD)/DEBUGXU.LST -DUSEUNREAL=1 -DCATCHINT0D=1 src/$(NAME).ASM
 $(OUTD)/DEBUGXV.COM: $(DEPS) src/TRAPR.INC src/TRAPD.INC
-	@echo creating debugxV - v cmd flips screens, sysreq trapped, b cmds
-	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXV.COM -Fl=$(OUTD)/DEBUGXV.LST -DVXCHG=1 -DCATCHSYSREQ=1 -DBCMD=1 src/$(NAME).ASM
+	@echo creating debugxV - v cmd, sysreq trapped, b cmds, /Cn option
+	@jwasm -nologo -D?DPMI=1 -bin -Fo $(OUTD)/DEBUGXV.COM -Fl=$(OUTD)/DEBUGXV.LST -DVXCHG=1 -DCATCHSYSREQ=1 -DBCMD=1 -DCOMOPT=1 src/$(NAME).ASM
 $(OUTD)/DEBUGB.BIN:  $(DEPS) src/TRAPR.INC
 	@echo creating debugB.bin - a "boot loader"  version
-	@jwasm -nologo -bin  -Fo $(OUTD)/DEBUGB.BIN -Fl=$(OUTD)/DEBUGB.LST -DBOOTDBG=1 -DBCMD=1 src/$(NAME).ASM
+	@jwasm -nologo -bin  -Fo $(OUTD)/DEBUGB.BIN -Fl=$(OUTD)/DEBUGB.LST -DBOOTDBG=1 -DBCMD=1 -DSKCMD=1 src/$(NAME).ASM
 $(OUTD)/DEBUGR.BIN:  $(DEPS) src/TRAPP.INC
-	@echo creating debugR.bin - a protected-mode "ring 0"  version
+	@echo creating debugR.bin - a protected-mode PL0 version
 	@jwasm -nologo -bin  -Fo $(OUTD)/DEBUGR.BIN -Fl=$(OUTD)/DEBUGR.LST -DRING0=1 -DCATCHINT02=1 -DCATCHINT0C=1 src/$(NAME).ASM
 $(OUTD)/DEBUGRV.BIN: $(DEPS) src/TRAPPV.INC
-	@echo creating debugRV.bin - a protected-mode "ring 0"  version with v86 support
+	@echo creating debugRV.bin - protected-mode PL0 version with v86 support
 	@jwasm -nologo -bin  -Fo $(OUTD)/DEBUGRV.BIN -Fl=$(OUTD)/DEBUGRV.LST -Sg -DRING0=1 -DV86M=1 -DCATCHINT02=1 -DCATCHINT0C=1 -DCATCHSYSREQ=1 src/$(NAME).ASM
 $(OUTD)/DEBUGRL.BIN: $(DEPS) src/TRAPPL.INC
-	@echo creating debugRL.bin - a protected-mode "ring 0"  version for long mode
+	@echo creating debugRL.bin - a protected-mode PL0 version for long mode
 	@jwasm -nologo -bin  -Fo $(OUTD)/DEBUGRL.BIN -Fl=$(OUTD)/DEBUGRL.LST -Sg -DRING0=1 -DLMODE=1 src/$(NAME).ASM
 
 clean:

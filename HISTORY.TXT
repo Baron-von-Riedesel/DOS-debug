@@ -366,3 +366,7 @@
          opsize prefix will now display a size.
        - fix u cmd: RET/RET n with opsize prefix will change to RETD/RETD n,
          similar to RETF/RETF n changing to RETFD/RETFD n.
+       - DebugB: sk cmd activated for this variant.
+       - optionally support cmdline option /Cn to redirect debugger i/o to COMn;
+         activated for DebugXv.
+

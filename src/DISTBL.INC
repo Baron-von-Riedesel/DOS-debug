@@ -8,86 +8,90 @@
 OTDATA segment
 
 optypes label byte
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),OT(40),OT(40)	; 00 - 07 (main opcode part)
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),OT(41),  002h	; 08 - 0f
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),OT(42),OT(42)	; 10 - 17
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),OT(43),OT(43)	; 18 - 1f
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),  00Ah,OT(00)	; 20 - 27
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),  00Ah,OT(00)	; 28 - 2f
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),  00Ah,OT(00)	; 30 - 37
-	db OT(04),OT(04),OT(05),OT(05),OT(01),OT(01),  00Ah,OT(00)	; 38 - 3f
-	db OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11)	; 40 - 47
-	db OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11)	; 48 - 4f
-	db OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11)	; 50 - 57
-	db OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11),OT(11)	; 58 - 5f
-	db OT(00),OT(00),OT(07),OT(06),  00Ah,  00Ah,  00Ah,  00Ah	; 60 - 67
-	db OT(35),OT(21),OT(36),OT(1F),OT(00),OT(00),OT(00),OT(00)	; 68 - 6f
-	db OT(27),OT(27),OT(27),OT(27),OT(27),OT(27),OT(27),OT(27)	; 70 - 77
-	db OT(27),OT(27),OT(27),OT(27),OT(27),OT(27),OT(27),OT(27)	; 78 - 7f
-	db   004h,  004h,  000h,  004h,OT(04),OT(04),OT(05),OT(05)	; 80 - 87
-	db OT(04),OT(04),OT(05),OT(05),OT(2A),OT(07),OT(2B),  004h	; 88 - 8f
-	db OT(00),OT(3E),OT(3E),OT(3E),OT(3E),OT(3E),OT(3E),OT(3E)	; 90 - 97
-	db OT(00),OT(00),OT(0D),OT(00),OT(00),OT(00),OT(00),OT(00)	; 98 - 9f
-	db OT(2C),OT(2C),OT(2D),OT(2D),OT(00),OT(00),OT(00),OT(00)	; a0 - a7
-	db OT(01),OT(01),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00)	; a8 - af
-	db OT(2E),OT(2E),OT(2E),OT(2E),OT(2E),OT(2E),OT(2E),OT(2E)	; b0 - b7
-	db OT(2F),OT(2F),OT(2F),OT(2F),OT(2F),OT(2F),OT(2F),OT(2F)	; b8 - bf
-	db   004h,  004h,OT(3A),OT(00),OT(07),OT(07),  004h,  004h	; c0 - c7
-	db OT(12),OT(00),OT(3A),OT(00),OT(25),OT(26),OT(00),OT(00)	; c8 - cf
-	db   004h,  004h,  004h,  004h,OT(26),OT(26),  000h,OT(00)	; d0 - d7
-	db   006h,  006h,  006h,  006h,  006h,  006h,  006h,  006h	; d8 - df
-	db OT(27),OT(27),OT(27),OT(27),OT(23),OT(23),OT(32),OT(32)	; e0 - e7
-	db OT(0C),OT(0C),OT(0D),OT(27),OT(24),OT(24),OT(33),OT(33)	; e8 - ef
-	db   00Ah,  000h,  00Ah,  00Ah,OT(00),OT(00),  004h,  004h	; f0 - f7
-	db OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),  004h,  004h	; f8 - ff
-	db OT(02),OT(02),OT(02),OT(02),OT(02),OT(02),OT(02),OT(02)	; 100 - 107 (Intel group 1)
-	db OT(03),OT(03),OT(03),OT(03),OT(03),OT(03),OT(03),OT(03)	; 108 - 10f
-	db OT(37),OT(37),OT(37),OT(37),OT(37),OT(37),  000h,OT(37)	; 110 - 117 (Intel group 2)
-	db OT(38),OT(38),OT(38),OT(38),OT(38),OT(38),  000h,OT(38)	; 118 - 11f
-	db OT(39),OT(39),OT(39),OT(39),OT(39),OT(39),  000h,OT(39)	; 120 - 127 (Intel group 2a)
-	db OT(02),  000h,OT(10),OT(10),OT(10),OT(10),OT(10),OT(10)	; 128 - 12f (Intel group 3)
-	db OT(10),OT(10),OT(28),OT(0E),OT(28),OT(0E),OT(28),  000h	; 130 - 137 (Intel group 5)
-	db OT(28),OT(29),OT(29),OT(29),OT(29),OT(29),  000h,  000h	; 138 - 13f (Intel group 6)
-	db OT(1D),OT(1D),OT(1D),OT(1D),OT(28),  000h,OT(29),OT(1D)	; 140 - 147 (Intel group 7)
-	db OT(13),OT(13),OT(13),OT(13),OT(13),OT(13),OT(13),OT(13)	; 148 - 14f (Coprocessor d8)
-	db OT(15),OT(15),OT(1C),OT(1C),OT(15),OT(15),OT(15),OT(15)	; 150 - 157
-	db OT(13),  000h,OT(13),OT(13),OT(1D),OT(19),OT(1D),OT(19)	; 158 - 15f (Coprocessor d9)
-	db OT(1B),OT(1C),  008h,  000h,  008h,  008h,  008h,  008h	; 160 - 167
-	db OT(18),OT(18),OT(18),OT(18),OT(18),OT(18),OT(18),OT(18)	; 168 - 16f (Coprocessor da)
-	db OT(15),OT(15),OT(15),OT(15),  000h,  008h,  000h,  000h	; 170 - 177
-	db OT(18),  000h,OT(18),OT(18),  000h,OT(1A),  000h,OT(1A)	; 178 - 17f (Coprocessor db)
-	db OT(15),OT(15),OT(15),OT(15),  008h,OT(1C),OT(1C),  000h	; 180 - 187
-	db OT(14),OT(14),OT(14),OT(14),OT(14),OT(14),OT(14),OT(14)	; 188 - 18f (Coprocessor dc)
-	db OT(16),OT(16),  000h,  000h,OT(16),OT(16),OT(16),OT(16)	; 190 - 197
-	db OT(14),  000h,OT(14),OT(14),OT(1D),  000h,OT(1D),OT(19)	; 198 - 19f (Coprocessor dd)
-	db OT(1B),  000h,OT(1B),OT(1B),OT(1C),OT(1C),  000h,  000h	; 1a0 - 1a7
-	db OT(19),OT(19),OT(19),OT(19),OT(19),OT(19),OT(19),OT(19)	; 1a8 - 1af (Coprocessor de)
-	db OT(17),OT(17),  000h,  008h,OT(17),OT(17),OT(17),OT(17)	; 1b0 - 1b7
-	db OT(19),  000h,OT(19),OT(19),OT(1A),OT(0F),OT(1A),OT(0F)	; 1b8 - 1bf (Coprocessor df)
-	db   000h,  000h,  000h,  000h,  008h,OT(1C),OT(1C),  000h	; 1c0 - 1c7
-	db OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),  000h	; 1c8 - 1cf (Coprocessor groups)
-	db OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00)	; 1d0 - 1d7
-	db OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00)	; 1d8 - 1df
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),OT(64),OT(64)	; 00 - 07 (main opcode part)
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),OT(65),     2	; 08 - 0f
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),OT(66),OT(66)	; 10 - 17
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),OT(67),OT(67)	; 18 - 1f
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),    10,OT( 0)	; 20 - 27
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),    10,OT( 0)	; 28 - 2f
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),    10,OT( 0)	; 30 - 37
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT( 1),OT( 1),    10,OT( 0)	; 38 - 3f
+	db OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17)	; 40 - 47
+	db OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17)	; 48 - 4f
+	db OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17)	; 50 - 57
+	db OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17),OT(17)	; 58 - 5f
+	db OT( 0),OT( 0),OT( 7),OT( 6),    10,    10,    10,    10	; 60 - 67
+	db OT(53),OT(33),OT(54),OT(31),OT( 0),OT( 0),OT( 0),OT( 0)	; 68 - 6f
+	db OT(39),OT(39),OT(39),OT(39),OT(39),OT(39),OT(39),OT(39)	; 70 - 77
+	db OT(39),OT(39),OT(39),OT(39),OT(39),OT(39),OT(39),OT(39)	; 78 - 7f
+	db      4,     4,     0,     4,OT( 4),OT( 4),OT( 5),OT( 5)	; 80 - 87
+	db OT( 4),OT( 4),OT( 5),OT( 5),OT(42),OT( 7),OT(43),     4	; 88 - 8f
+	db OT( 0),OT(62),OT(62),OT(62),OT(62),OT(62),OT(62),OT(62)	; 90 - 97
+	db OT( 0),OT( 0),OT(13),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0)	; 98 - 9f
+	db OT(44),OT(44),OT(45),OT(45),OT( 0),OT( 0),OT( 0),OT( 0)	; a0 - a7
+	db OT( 1),OT( 1),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0)	; a8 - af
+	db OT(46),OT(46),OT(46),OT(46),OT(46),OT(46),OT(46),OT(46)	; b0 - b7
+	db OT(47),OT(47),OT(47),OT(47),OT(47),OT(47),OT(47),OT(47)	; b8 - bf
+	db      4,     4,OT(58),OT( 0),OT( 7),OT( 7),     4,     4	; c0 - c7
+	db OT(18),OT( 0),OT(58),OT( 0),OT(37),OT(38),OT( 0),OT( 0)	; c8 - cf
+	db      4,     4,     4,     4,OT(38),OT(38),     0,OT( 0)	; d0 - d7
+	db      6,     6,     6,     6,     6,     6,     6,     6	; d8 - df
+	db OT(39),OT(39),OT(39),OT(39),OT(35),OT(35),OT(50),OT(50)	; e0 - e7
+	db OT(12),OT(12),OT(13),OT(39),OT(36),OT(36),OT(51),OT(51)	; e8 - ef
+	db     10,     0,    10,    10,OT( 0),OT( 0),     4,     4	; f0 - f7
+	db OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),     4,     4	; f8 - ff
+	db OT( 2),OT( 2),OT( 2),OT( 2),OT( 2),OT( 2),OT( 2),OT( 2)	; 100 - 107 (Intel group 1)
+	db OT( 3),OT( 3),OT( 3),OT( 3),OT( 3),OT( 3),OT( 3),OT( 3)	; 108 - 10f
+	db OT(55),OT(55),OT(55),OT(55),OT(55),OT(55),     0,OT(55)	; 110 - 117 (Intel group 2)
+	db OT(56),OT(56),OT(56),OT(56),OT(56),OT(56),     0,OT(56)	; 118 - 11f
+	db OT(57),OT(57),OT(57),OT(57),OT(57),OT(57),     0,OT(57)	; 120 - 127 (Intel group 2a)
+	db OT( 2),     0,OT(16),OT(16),OT(16),OT(16),OT(16),OT(16)	; 128 - 12f (Intel group 3)
+	db OT(16),OT(16),OT(40),OT(14),OT(40),OT(14),OT(40),     0	; 130 - 137 (Intel group 5)
+	db OT(40),OT(41),OT(41),OT(41),OT(41),OT(41),     0,     0	; 138 - 13f (Intel group 6)
+	db OT(29),OT(29),OT(29),OT(29),OT(40),     0,OT(41),OT(29)	; 140 - 147 (Intel group 7)
+	db OT(19),OT(19),OT(19),OT(19),OT(19),OT(19),OT(19),OT(19)	; 148 - 14f (Coprocessor d8)
+	db OT(21),OT(21),OT(28),OT(28),OT(21),OT(21),OT(21),OT(21)	; 150 - 157
+	db OT(19),     0,OT(19),OT(19),OT(29),OT(25),OT(29),OT(25)	; 158 - 15f (Coprocessor d9)
+	db OT(27),OT(28),     8,     0,     8,     8,     8,     8	; 160 - 167
+	db OT(24),OT(24),OT(24),OT(24),OT(24),OT(24),OT(24),OT(24)	; 168 - 16f (Coprocessor da)
+	db OT(21),OT(21),OT(21),OT(21),     0,     8,     0,     0	; 170 - 177
+	db OT(24),     0,OT(24),OT(24),     0,OT(26),     0,OT(26)	; 178 - 17f (Coprocessor db)
+	db OT(21),OT(21),OT(21),OT(21),     8,OT(28),OT(28),     0	; 180 - 187
+	db OT(20),OT(20),OT(20),OT(20),OT(20),OT(20),OT(20),OT(20)	; 188 - 18f (Coprocessor dc)
+	db OT(22),OT(22),     0,     0,OT(22),OT(22),OT(22),OT(22)	; 190 - 197
+	db OT(20),     0,OT(20),OT(20),OT(29),     0,OT(29),OT(25)	; 198 - 19f (Coprocessor dd)
+	db OT(27),     0,OT(27),OT(27),OT(28),OT(28),     0,     0	; 1a0 - 1a7
+	db OT(25),OT(25),OT(25),OT(25),OT(25),OT(25),OT(25),OT(25)	; 1a8 - 1af (Coprocessor de)
+	db OT(23),OT(23),     0,     8,OT(23),OT(23),OT(23),OT(23)	; 1b0 - 1b7
+	db OT(25),     0,OT(25),OT(25),OT(26),OT(15),OT(26),OT(15)	; 1b8 - 1bf (Coprocessor df)
+	db      0,     0,     0,     0,     8,OT(28),OT(28),     0	; 1c0 - 1c7
+	db OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),     0	; 1c8 - 1cf (Coprocessor groups)
+	db OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0)	; 1d0 - 1d7
+	db OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0)	; 1d8 - 1df
 SPARSE_BASE	equ $ - optypes
 
 ;--- The rest of these are squeezed.
-	db      0,  004h,  004h,OT(08),OT(08),OT(00),OT(00),OT(00)	;00
-	db OT(46),OT(48),OT(47),OT(49),OT(4A),OT(4B),OT(00),OT(00)	;08
-	db OT(00),OT(08),OT(08),OT(08),OT(08),OT(08),OT(08),OT(08)	;10
-	db OT(08),OT(08),OT(08),OT(08),OT(08),OT(08),OT(08),OT(08)	;18
-	db OT(08),OT(4C),OT(4E),OT(00),OT(4D),OT(4F),OT(0C),OT(0C)	;20
-	db OT(0C),OT(0C),OT(0C),OT(0C),OT(0C),OT(0C),OT(0C),OT(0C)	;28
-	db OT(0C),OT(0C),OT(0C),OT(0C),OT(0C),OT(0C),OT(3B),OT(3B)	;30
-	db OT(3B),OT(3B),OT(3B),OT(3B),OT(3B),OT(3B),OT(3B),OT(3B)	;38
-	db OT(3B),OT(3B),OT(3B),OT(3B),OT(3B),OT(3B),OT(44),OT(44)	;40
-	db OT(00),OT(0A),OT(3C),OT(3D),OT(45),OT(45),OT(00),OT(0A)	;48
-	db OT(3C),OT(3D),OT(08),OT(04),OT(04),OT(07),OT(0A),OT(07)	;50
-	db OT(07),OT(30),OT(31),  004h,OT(0A),OT(08),OT(08),OT(30)	;58
-	db OT(31),OT(04),OT(04),  004h,OT(09),OT(09),OT(09),OT(09)	;60
-	db OT(09),OT(09),OT(09),OT(09),OT(10),OT(10),OT(0B),OT(0B)	;68
-	db OT(0B),OT(0B),OT(0F),OT(34),OT(02),OT(00),OT(00),OT(00)	;70
-	db OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00),OT(00)	;78
-	db OT(00),OT(1E)
+	db      0,     4,     4,OT( 8),OT( 8),OT( 0),OT( 0),OT( 0)	;00
+	db OT(70),OT(72),OT(71),OT(73),OT(74),OT(75),OT( 0),OT( 0)	;08
+	db OT( 0),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8)	;10
+	db OT( 8),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8),OT( 8)	;18
+if MMXSUPP
+	db OT( 8),OT(76),OT(78),OT( 0),OT(77),OT(79),OT(12),OT(12)	;20
+else
+	db OT( 8),     0,     0,OT( 0),     0,     0,OT(12),OT(12)	;20
+endif
+	db OT(12),OT(12),OT(12),OT(12),OT(12),OT(12),OT(12),OT(12)	;28
+	db OT(12),OT(12),OT(12),OT(12),OT(12),OT(12),OT(59),OT(59)	;30
+	db OT(59),OT(59),OT(59),OT(59),OT(59),OT(59),OT(59),OT(59)	;38
+	db OT(59),OT(59),OT(59),OT(59),OT(59),OT(59),OT(68),OT(68)	;40
+	db OT( 0),OT(10),OT(60),OT(61),OT(69),OT(69),OT( 0),OT(10)	;48
+	db OT(60),OT(61),OT( 8),OT( 4),OT( 4),OT( 7),OT(10),OT( 7)	;50
+	db OT( 7),OT(48),OT(49),     4,OT(10),OT( 8),OT( 8),OT(48)	;58
+	db OT(49),OT( 4),OT( 4),     4,OT( 9),OT( 9),OT( 9),OT( 9)	;60
+	db OT( 9),OT( 9),OT( 9),OT( 9),OT(16),OT(16),OT(11),OT(11)	;68
+	db OT(11),OT(11),OT(15),OT(52),OT( 2),OT( 0),OT( 0),OT( 0)	;70
+	db OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0),OT( 0)	;78
+	db OT( 0),OT(30)
 
 OTDATA ends
 
@@ -236,8 +240,13 @@ opinfo label word
 	dw  P686 + MN_CMOVAE, P686 + MN_CMOVZ, P686 + MN_CMOVNZ, P686 + MN_CMOVBE	;14
 	dw  P686 + MN_CMOVA, P686 + MN_CMOVS, P686 + MN_CMOVNS, P686 + MN_CMOVPE	;18
 	dw  P686 + MN_CMOVPO, P686 + MN_CMOVL, P686 + MN_CMOVGE, P686 + MN_CMOVLE	;1C
-	dw  P686 + MN_CMOVG, P586 + MN_MOVD, P586 + MN_MOVQ, P586 + MN_EMMS	;20
-	dw  P586 + MN_MOVD, P586 + MN_MOVQ, P386 + MN_JO, P386 + MN_JNO	;24
+	dw  P686 + MN_CMOVG
+if MMXSUPP
+	dw	P586 + MN_MOVD, P586 + MN_MOVQ, P586 + MN_EMMS, P586 + MN_MOVD, P586 + MN_MOVQ
+else
+	dw	0, 0, 0, 0, 0
+endif
+	dw	P386 + MN_JO, P386 + MN_JNO	;24
 	dw  P386 + MN_JB, P386 + MN_JAE, P386 + MN_JZ, P386 + MN_JNZ	;28
 	dw  P386 + MN_JBE, P386 + MN_JA, P386 + MN_JS, P386 + MN_JNS	;2C
 	dw  P386 + MN_JPE, P386 + MN_JPO, P386 + MN_JL, P386 + MN_JGE	;30
