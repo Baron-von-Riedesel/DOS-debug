@@ -149,7 +149,7 @@ DLCMD      equ 1
 DMCMD      equ 0	;must be 0 for PL0
 DTCMD      equ 1
 SKCMD      equ 1
-VXCMD      equ 1
+VXCMD      equ 1	;1=support vl,vt,vc
 elseif ?DPMI
 DBGNAME    equ <"DEBUGX">
 DBGNAME2   equ <"DebugX">
@@ -690,6 +690,7 @@ oldrows   db 24     ; rows - 1
 endif
 if COMOPT
 comno     db -1
+comxpos   db 0
 endif
 if USESDA
 pSDA	dd 0		;far16 address of DOS swappable data area (real-mode)
@@ -9135,7 +9136,7 @@ if VXCHG
 
 v_cmd proc
  if VXCMD
- 	cmp ah, 'v'
+	cmp ah, 'v'
 	jnz @F
 	or al, TOLOWER
 	cmp al, 'c'
@@ -11292,7 +11293,12 @@ endif
 if COMOPT
 is_com:
 	cmp ah,3	;get cursor pos?
-	jz @F
+	jz com_getxpos
+	inc [comxpos]
+	cmp al,LF
+	jnz @F
+	mov [comxpos],0
+@@:
 	push dx
 	mov dl,[comno]
 	mov dh,0
@@ -11300,12 +11306,12 @@ is_com:
 	int 14h
 	pop dx
 	ret
-@@:
-	mov dl,0
+com_getxpos:
+	mov dl,[comxpos]
 	ret
 endif
 
-;--- interpret TAB in BIOS output
+;--- interpret TAB in BIOS/COMn output
 
 istab:
 	push cx
@@ -12507,6 +12513,10 @@ if INT22
 endif
 
 if VXCHG
+ if COMOPT
+	cmp [comno],-1	; no video switch needed if I/O is thru COMn
+	jnz noxmm
+ endif
  ifndef VXCHGFLIP
 	mov ax,4300h	; check if XMM is here
 	int 2Fh
